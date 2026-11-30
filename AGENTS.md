@@ -8,6 +8,9 @@ Before making changes in this repository:
    `../../kubit`, `../../ics-docker/kubit`, and `../../argocd`; do not overwrite
    unrelated or uncommitted work.
 
+Use `git commit -s` for every new commit in this repository to add the
+required DCO `Signed-off-by` trailer. Use lowercase `-s`.
+
 Repository boundaries:
 
 - This GitHub repository is the single source of truth for Kubit application
