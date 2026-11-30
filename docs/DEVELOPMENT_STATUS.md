@@ -1,6 +1,6 @@
 # Kubit development status
 
-Last updated: 2026-11-24
+Last updated: 2026-11-30
 
 This document is the handoff point for Kubit application development. The
 public GitHub repository is the single source of truth for source, tests,
@@ -17,13 +17,12 @@ immutable, content-addressed revisions. Compatibility evaluation must always
 consume a validated local revision so a mutable page, markup change, or
 temporary upstream outage cannot break a cluster scan.
 
-The first implementation increment defines the version 1 JSON Schema,
-deterministic canonical encoding, revision digest, and structural and semantic
-validation without changing runtime provider behavior. The next increment is
-to retain immutable raw documents and multiple local generations, then build
-candidate revisions from that history. Runtime cutover comes later through a
-`FeedReader`, shadow comparison, and controlled promotion; the existing
-direct-provider path remains the rollback until equivalence is proven.
+The version 1 contract defines the JSON Schema, canonical encoding, revision
+digest, and validation. The local raw document store preserves exact source
+bytes by SHA-256 and verifies them on read. Runtime providers still use their
+existing snapshots. Runtime cutover comes later through a `FeedReader`,
+shadow comparison, and controlled promotion. The direct-provider path remains
+the rollback until equivalence is proven.
 
 Kubernetes is the central compatibility axis. Kubit first validates observable
 control-plane, node, runtime, and networking components, then evaluates every
@@ -126,10 +125,9 @@ git diff --check
 
 ## Next concrete step
 
-Complete the design/contracts increment, then add immutable local history:
-store raw source bytes by SHA-256, retain multiple generations, validate stored
-source digests, and preserve current runtime behavior. After that, build
+Connect ingestion to the raw document store and preserve multiple provider
+snapshot generations while keeping the current runtime behavior. Then build
 candidate revisions with semantic-regression tests and introduce the
-`FeedReader` boundary and shadow comparison before any controlled runtime
-cutover. Administrator proposal decisions and new Cilium or Kasten providers
-remain follow-up work after this foundation.
+`FeedReader` boundary and shadow comparison before controlled cutover.
+Administrator proposal decisions and new Cilium or Kasten providers remain
+follow-up work.
