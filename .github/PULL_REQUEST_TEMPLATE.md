@@ -5,6 +5,7 @@ Describe what this pull request changes and why. Link the related issue, for exa
 ## Checklist
 
 - [ ] The change is focused on one topic
+- [ ] Every new commit includes a DCO `Signed-off-by` trailer (`git commit -s`)
 - [ ] Tests are added or updated for behavior changes
 - [ ] The development checks from CONTRIBUTING.md pass
 - [ ] Documentation is updated where needed

@@ -115,6 +115,7 @@ git diff --check
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-11-30 | Require DCO sign-off on new commits using `git commit -s`. | Record each contributor's certification that they have the right to submit their contribution. |
 | 2026-11-24 | Define feed schema v1 with integer-only canonical JSON and a digest over the normalized envelope excluding `feed_revision`. | Keep revision generation deterministic across languages and avoid a self-referential digest while leaving publication policy independent. |
 | 2026-11-24 | Make a validated immutable local feed revision the runtime source of truth. | Cluster scans must remain reproducible and available when upstream pages change layout or become unavailable, while every rule retains official provenance and freshness. |
 | 2026-11-24 | Make this GitHub repository the single application-development source. | Keep code, tests, generic packaging, releases, and development continuity together while private repositories only consume releases. |

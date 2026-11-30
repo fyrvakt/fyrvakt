@@ -13,6 +13,13 @@ Thank you for helping improve Kubit.
 - Runtime inventory and evidence must be discovered automatically. Parser
   fixtures are for tests only.
 
+## Commit sign-off
+
+Every new commit must include a `Signed-off-by` trailer to affirm the
+[Developer Certificate of Origin (DCO)](https://developercertificate.org/).
+Use `git commit -s` for each commit. Git uses your configured name and email
+for the trailer.
+
 ## Development checks
 
 Kubit requires Python 3.11 or newer. Run:
