@@ -7,5 +7,5 @@ resources:
 patches:
   - target:
       kind: Deployment
-      name: kubit
+      name: fyrvakt
     path: deployment-patch.yaml

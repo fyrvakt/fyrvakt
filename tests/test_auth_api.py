@@ -5,10 +5,10 @@ import unittest
 from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer
 
-from kubit.app import State, handler
-from kubit.auth import AuthService, hash_password
-from kubit.models import Component
-from kubit.source_validation import FetchResponse, SourceValidator
+from fyrvakt.app import State, handler
+from fyrvakt.auth import AuthService, hash_password
+from fyrvakt.models import Component
+from fyrvakt.source_validation import FetchResponse, SourceValidator
 
 
 class MemoryStore:
@@ -143,7 +143,7 @@ class AuthenticationAPITest(unittest.TestCase):
             {"username": "admin", "password": "initial admin password"},  # pragma: allowlist secret
         )
         self.assertEqual(status, 200)
-        self.assertEqual(headers["Server"].strip(), "Kubit")
+        self.assertEqual(headers["Server"].strip(), "Fyrvakt")
         self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
         self.assertEqual(headers["X-Frame-Options"], "DENY")
         self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])

@@ -1,9 +1,9 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: kubit-readonly
+  name: fyrvakt-readonly
   labels:
-    app.kubernetes.io/name: kubit
+    app.kubernetes.io/name: fyrvakt
 rules:
   - nonResourceURLs: ["/version"]
     verbs: ["get"]
@@ -29,14 +29,14 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: kubit-readonly
+  name: fyrvakt-readonly
   labels:
-    app.kubernetes.io/name: kubit
+    app.kubernetes.io/name: fyrvakt
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: kubit-readonly
+  name: fyrvakt-readonly
 subjects:
   - kind: ServiceAccount
-    name: kubit
-    namespace: kubit
+    name: fyrvakt
+    namespace: fyrvakt

@@ -3,8 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "kubit"
-version = "1.5.1"
+name = "fyrvakt"
+version = "1.6.0"
 description = "Evidence-based Kubernetes compatibility monitor"
 requires-python = ">=3.11"
 dependencies = [
@@ -12,10 +12,10 @@ dependencies = [
 ]
 
 [project.scripts]
-kubit = "kubit.app:main"
+fyrvakt = "fyrvakt.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-kubit = ["web/*"]
+fyrvakt = ["web/*"]

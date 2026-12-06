@@ -1,11 +1,11 @@
 # Compatibility evidence feed
 
 Status: implementation in progress. Track the design decision and implementation in
-[GitHub issue #7](https://github.com/lcontreras48/kubit/issues/7).
+[GitHub issue #7](https://github.com/fyrvakt/fyrvakt/issues/7).
 
-Kubit evaluates cluster components against claims made by official upstream
+Fyrvakt evaluates cluster components against claims made by official upstream
 projects. Those upstream documents remain the authority for a compatibility
-claim. This design introduces a versioned, validated feed as Kubit's
+claim. This design introduces a versioned, validated feed as Fyrvakt's
 operational source of truth so that a cluster scan does not depend directly on
 the current layout or availability of an upstream web page.
 
@@ -18,7 +18,7 @@ The design distinguishes three kinds of data:
   claim.
 - **Raw evidence** is the immutable byte-for-byte document retrieved by the
   ingestion process, together with its provenance and checksum.
-- **Normalized evidence** is a validated Kubit rule derived from raw evidence.
+- **Normalized evidence** is a validated Fyrvakt rule derived from raw evidence.
   Published normalized evidence forms the compatibility feed consumed by the
   runtime.
 
@@ -29,18 +29,18 @@ result.
 
 ## Current behavior
 
-Providers currently fetch upstream documents and parse them in the Kubit
+Providers currently fetch upstream documents and parse them in the Fyrvakt
 runtime. A provider stores one JSON snapshot containing normalized rules, the
 source URL, retrieval time, and a checksum of the source content. When a fetch
 or parse fails, the provider uses that snapshot until it becomes stale.
 
-This gives Kubit a useful last-known-good fallback, but it has limitations:
+This gives Fyrvakt a useful last-known-good fallback, but it has limitations:
 
 - each provider snapshot replaces the previous snapshot;
 - the original source content is not retained;
 - a historical document cannot be parsed again with a corrected parser;
 - cluster scanning, upstream retrieval, and parsing share one process;
-- every Kubit installation independently interprets mutable upstream pages;
+- every Fyrvakt installation independently interprets mutable upstream pages;
 - a local ReadWriteOnce cache limits safe horizontal scaling.
 
 ## Target architecture
@@ -68,13 +68,13 @@ official upstream sources
           +----> HTTPS discovery index
           |
           v
-   Kubit feed reader
+   Fyrvakt feed reader
           |
           v
  compatibility engine
 ```
 
-Evidence ingestion may initially run inside Kubit while the storage format is
+Evidence ingestion may initially run inside Fyrvakt while the storage format is
 stabilized. The interfaces and data format should nevertheless keep ingestion
 separate from runtime consumption. A later phase can run ingestion in GitHub
 Actions, a scheduled Kubernetes workload, or a dedicated service without
@@ -120,7 +120,7 @@ The example below documents the same information model.
 ```
 
 The feed revision is the SHA-256 of the canonical feed envelope with the
-`feed_revision` field omitted. Kubit's version 1 canonical encoding uses UTF-8
+`feed_revision` field omitted. Fyrvakt's version 1 canonical encoding uses UTF-8
 JSON, lexicographically sorted object keys, no insignificant whitespace, and
 no floating-point values. Providers are sorted by `name` and each provider's
 rules are sorted by `id`; other arrays retain their declared order. Timestamps
@@ -175,7 +175,7 @@ The refresh process should resolve candidate evidence in this order:
 
 1. a configured and verified stable feed revision;
 2. the locally persisted last-known-good feed;
-3. a bootstrap feed packaged with the Kubit release.
+3. a bootstrap feed packaged with the Fyrvakt release.
 
 It must persist and validate the selected immutable revision locally before
 promotion. The compatibility engine then reads only that promoted local
@@ -196,7 +196,7 @@ Feed refresh must be independent of cluster inventory changes. A change in the
 observed cluster may select different rules from the same feed, but it must not
 force all upstream sources to be fetched again.
 
-## Provenance exposed by Kubit
+## Provenance exposed by Fyrvakt
 
 Reports, metrics, and the **Sources of Truth** view should eventually expose:
 
@@ -209,12 +209,12 @@ Reports, metrics, and the **Sources of Truth** view should eventually expose:
 - whether the active data is fresh, cached, stale, bootstrap, or unavailable.
 
 This allows an operator to reproduce the rule that produced a result and to
-distinguish upstream evidence age from the time Kubit downloaded the feed.
+distinguish upstream evidence age from the time Fyrvakt downloaded the feed.
 
 ## Publication and trust
 
 The proposed distribution mechanism is an immutable OCI artifact in GHCR,
-matching Kubit's existing release infrastructure. A small HTTPS index may
+matching Fyrvakt's existing release infrastructure. A small HTTPS index may
 advertise the current stable digest, but the digest—not the mutable index—is
 the identity of a feed revision.
 

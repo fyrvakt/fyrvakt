@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from kubit.auth import (
+from fyrvakt.auth import (
     AuthenticationBusy,
     AuthService,
     Principal,

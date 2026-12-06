@@ -1,8 +1,8 @@
-# Kubit development status
+# Fyrvakt development status
 
-Last updated: 2026-11-30
+Last updated: 2026-12-07
 
-This document is the handoff point for Kubit application development. The
+This document is the handoff point for Fyrvakt application development. The
 public GitHub repository is the single source of truth for source, tests,
 container builds, reusable manifests, the Helm chart, releases, and development
 continuity. Private environment deployment state belongs in the corresponding
@@ -12,7 +12,7 @@ deployment repository.
 
 Implement the versioned compatibility evidence feed described in
 [`docs/evidence-feed.md`](evidence-feed.md). Official upstream documents remain
-the authority, while Kubit stores their exact bytes and normalized rules as
+the authority, while Fyrvakt stores their exact bytes and normalized rules as
 immutable, content-addressed revisions. Compatibility evaluation must always
 consume a validated local revision so a mutable page, markup change, or
 temporary upstream outage cannot break a cluster scan.
@@ -24,7 +24,7 @@ existing snapshots. Runtime cutover comes later through a `FeedReader`,
 shadow comparison, and controlled promotion. The direct-provider path remains
 the rollback until equivalence is proven.
 
-Kubernetes is the central compatibility axis. Kubit first validates observable
+Kubernetes is the central compatibility axis. Fyrvakt first validates observable
 control-plane, node, runtime, and networking components, then evaluates every
 detected platform application against the observed or proposed Kubernetes
 version. Missing, unverifiable, or stale evidence remains `unknown` or `stale`;
@@ -43,38 +43,36 @@ new versions. Release tags in this repository build multi-architecture images,
 publish immutable semantic-version tags to GHCR, package the chart, and create
 the GitHub Release.
 
-## Current release
+## Current source version
 
-The current source and release version is `1.5.1`.
+The current source version is `1.6.0`.
 
-Release `1.5.1` includes:
+Version `1.6.0` completes the Fyrvakt identity migration across:
 
-- bounded Kubernetes list pagination for all four Trivy report collections;
-- bounded, searchable, on-demand browsing of complete SBOM package lists;
-- a full-width SBOM detail layout in the Security view;
-- safe chart defaults of 50 report objects per Kubernetes page and one
-  concurrent SBOM lookup, including upgrades that reuse older values;
-- the existing automatic inventory, evidence providers, upgrade simulation,
-  authentication, source proposals, Prometheus/Grafana integration, and
-  optional CloudNativePG persistence.
+- the Python package and CLI, HTTP metadata, cookies, environment variables,
+  PostgreSQL objects, API report fields, and Prometheus metric names;
+- Kubernetes and Kustomize resources, the Helm chart, container image metadata,
+  release automation, and the Grafana dashboard;
+- the application shell, login, documentation, tests, and architecture artifact;
+- a new lighthouse mark, favicon, page title, and brand copy based on the
+  approved Fyrvakt visual reference.
 
-Release `1.5.0` was superseded without deployment after an upgrade dry run
-found that newly introduced numeric values could render as zero when old Helm
-values were reused. The corrected chart templates in `1.5.1` preserve bounded
-defaults.
+The automatic inventory, evidence-backed compatibility behavior, upgrade
+simulation, authentication, security views, and optional persistence remain
+functionally unchanged.
 
 ## Validation baseline
 
-The `1.5.1` release passed:
+The `1.6.0` source passed:
 
-- 83 Python unit and regression tests;
+- 95 Python unit and regression tests, with the loopback HTTP suite skipped by
+  the local sandbox policy;
 - release-version consistency checks;
 - Grafana dashboard JSON validation;
 - generic, monitoring, and PostgreSQL Kustomize renders;
 - Helm lint and template checks for default, observability, and CloudNativePG
   configurations;
-- a production container build and installed-package version check;
-- the release workflow that publishes the image and packaged chart.
+- repository-wide checks that no previous product-name reference remains.
 
 Local development checks:
 
@@ -83,9 +81,9 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 python3 scripts/set_version.py --check
 python3 -m json.tool components/monitoring/dashboard.json >/dev/null
 kubectl kustomize base >/dev/null
-helm lint charts/kubit
-helm template kubit charts/kubit --namespace kubit >/dev/null
-docker build -t kubit:dev .
+helm lint charts/fyrvakt
+helm template fyrvakt charts/fyrvakt --namespace fyrvakt >/dev/null
+docker build -t fyrvakt:dev .
 git diff --check
 ```
 
@@ -107,6 +105,10 @@ git diff --check
   be measured with unusually large reports.
 - The optional PostgreSQL component requires an explicit HA, backup, restore,
   and upgrade design before production use.
+- Version 1.6 changes public resource, metric, environment, package, cookie,
+  API-field, and database-object names. Existing pre-1.6 deployments need an
+  explicit migration plan before rollout; the application does not infer or
+  silently reuse legacy identities.
 - Source proposals remain non-operational candidates until administrator
   decisions and a source-specific parser gate are implemented. A stored URL
   alone can never create a compatibility result.
@@ -115,6 +117,7 @@ git diff --check
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-07 | Adopt Fyrvakt as the sole product and runtime identity and use the lighthouse mark across the application. | Keep user-facing branding, package names, deployment resources, observability contracts, and release artifacts consistent. |
 | 2026-11-30 | Require DCO sign-off on new commits using `git commit -s`. | Record each contributor's certification that they have the right to submit their contribution. |
 | 2026-11-24 | Define feed schema v1 with integer-only canonical JSON and a digest over the normalized envelope excluding `feed_revision`. | Keep revision generation deterministic across languages and avoid a self-referential digest while leaving publication policy independent. |
 | 2026-11-24 | Make a validated immutable local feed revision the runtime source of truth. | Cluster scans must remain reproducible and available when upstream pages change layout or become unavailable, while every rule retains official provenance and freshness. |

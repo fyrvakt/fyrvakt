@@ -1,6 +1,6 @@
-# Contributing to Kubit
+# Contributing to Fyrvakt
 
-Thank you for helping improve Kubit.
+Thank you for helping improve Fyrvakt.
 
 ## Before you start
 
@@ -22,15 +22,15 @@ for the trailer.
 
 ## Development checks
 
-Kubit requires Python 3.11 or newer. Run:
+Fyrvakt requires Python 3.11 or newer. Run:
 
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 python3 scripts/set_version.py --check
 python3 -m json.tool components/monitoring/dashboard.json >/dev/null
 kubectl kustomize base >/dev/null
-helm lint charts/kubit
-docker build -t kubit:dev .
+helm lint charts/fyrvakt
+docker build -t fyrvakt:dev .
 git diff --check
 ```
 

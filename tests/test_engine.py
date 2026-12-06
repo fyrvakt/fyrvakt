@@ -1,9 +1,9 @@
 import unittest
 from datetime import date
 
-from kubit.engine import Engine
-from kubit.models import Component
-from kubit.providers import (
+from fyrvakt.engine import Engine
+from fyrvakt.models import Component
+from fyrvakt.providers import (
     ClickHouseOperatorCompatibilityProvider,
     MendRenovateCEHelmEvidenceProvider,
     MetalLBHelmCompatibilityProvider,

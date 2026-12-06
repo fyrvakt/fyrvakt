@@ -1,7 +1,7 @@
 import socket
 import unittest
 
-from kubit.source_validation import (
+from fyrvakt.source_validation import (
     FetchResponse,
     SourceValidationBusy,
     SourceValidationError,

@@ -37,24 +37,24 @@ jobs:
         uses: azure/setup-helm@v4
       - name: Validate Helm chart
         run: |
-          helm lint charts/kubit
-          helm lint charts/kubit -f charts/kubit/examples/values-observability.yaml
-          helm lint charts/kubit -f charts/kubit/examples/values-cnpg.yaml
-          helm template kubit charts/kubit --namespace kubit >/dev/null
-          helm template kubit charts/kubit --namespace kubit \
+          helm lint charts/fyrvakt
+          helm lint charts/fyrvakt -f charts/fyrvakt/examples/values-observability.yaml
+          helm lint charts/fyrvakt -f charts/fyrvakt/examples/values-cnpg.yaml
+          helm template fyrvakt charts/fyrvakt --namespace fyrvakt >/dev/null
+          helm template fyrvakt charts/fyrvakt --namespace fyrvakt \
             --set serviceMonitor.enabled=true \
             --set prometheusRule.enabled=true \
             --set grafanaDashboard.enabled=true \
             --set postgresql.enabled=true \
-            --set postgresql.existingAppSecret=kubit-db-app \
-            --set database.bootstrapAdmin.existingSecret=kubit-bootstrap-admin \
+            --set postgresql.existingAppSecret=fyrvakt-db-app \
+            --set database.bootstrapAdmin.existingSecret=fyrvakt-bootstrap-admin \
             >/dev/null
       - name: Build container image
         run: |
           version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' pyproject.toml)"
           docker build \
-            --build-arg "KUBIT_COMMIT=${GITHUB_SHA}" \
-            --build-arg "KUBIT_VERSION=${version}" \
-            --tag kubit:test .
-          docker run --rm --entrypoint python kubit:test -c \
-            'from importlib.metadata import version; assert version("kubit") == "'"${version}"'"'
+            --build-arg "FYRVAKT_COMMIT=${GITHUB_SHA}" \
+            --build-arg "FYRVAKT_VERSION=${version}" \
+            --tag fyrvakt:test .
+          docker run --rm --entrypoint python fyrvakt:test -c \
+            'from importlib.metadata import version; assert version("fyrvakt") == "'"${version}"'"'

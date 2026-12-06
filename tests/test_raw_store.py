@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from kubit.raw_store import RawDocumentIntegrityError, RawDocumentStore
+from fyrvakt.raw_store import RawDocumentIntegrityError, RawDocumentStore
 
 
 class RawDocumentStoreTest(unittest.TestCase):
@@ -30,7 +30,7 @@ class RawDocumentStoreTest(unittest.TestCase):
 
     def test_duplicate_does_not_replace_existing_file(self):
         self.store.put(self.document)
-        with patch("kubit.raw_store.os.link") as link:
+        with patch("fyrvakt.raw_store.os.link") as link:
             self.assertEqual(self.store.put(self.document), self.digest)
         link.assert_not_called()
         self.assertEqual(list(self.directory.iterdir()), [self.path])
@@ -51,13 +51,13 @@ class RawDocumentStoreTest(unittest.TestCase):
             link(source, destination)
             link(source, destination)
 
-        with patch("kubit.raw_store.os.link", side_effect=publish_twice):
+        with patch("fyrvakt.raw_store.os.link", side_effect=publish_twice):
             self.assertEqual(self.store.put(self.document), self.digest)
         self.assertEqual(self.store.get(self.digest), self.document)
         self.assertEqual(list(self.directory.iterdir()), [self.path])
 
     def test_failed_publish_cleans_up_temporary_file(self):
-        with patch("kubit.raw_store.os.link", side_effect=PermissionError):
+        with patch("fyrvakt.raw_store.os.link", side_effect=PermissionError):
             with self.assertRaises(PermissionError):
                 self.store.put(self.document)
         self.assertEqual(list(self.directory.iterdir()), [])

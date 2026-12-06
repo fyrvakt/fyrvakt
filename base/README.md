@@ -2,7 +2,7 @@
 
 Helm is the recommended configurable installation path. This base remains a
 neutral alternative for Kustomize consumers and installs directly into the
-`kubit` namespace:
+`fyrvakt` namespace:
 
 ```bash
 kubectl apply -k base
@@ -16,24 +16,24 @@ in a small overlay. For example:
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: kubit
+namespace: fyrvakt
 
 resources:
-  - github.com/lcontreras48/kubit//base?ref=v1.5.1
+  - github.com/fyrvakt/fyrvakt//base?ref=v1.6.0
 
 images:
-  - name: ghcr.io/lcontreras48/kubit
-    newTag: 1.5.1
+  - name: ghcr.io/fyrvakt/fyrvakt
+    newTag: 1.6.0
 
 patches:
   - target:
       kind: ConfigMap
-      name: kubit-config
+      name: fyrvakt-config
     patch: |-
       apiVersion: v1
       kind: ConfigMap
       metadata:
-        name: kubit-config
+        name: fyrvakt-config
       data:
         CLUSTER_NAME: my-cluster
         SCAN_INTERVAL_SECONDS: "600"

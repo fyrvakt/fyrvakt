@@ -1,11 +1,11 @@
 # Code of Conduct
 
-Kubit follows the
+Fyrvakt follows the
 [CNCF Code of Conduct](https://github.com/cncf/foundation/blob/main/code-of-conduct.md).
 
 ## Reporting
 
-Report unacceptable behavior privately to the Kubit maintainers at
+Report unacceptable behavior privately to the Fyrvakt maintainers at
 yanick.egli@linux.com. Reports are handled promptly and with appropriate
 confidentiality.
 
