@@ -11,6 +11,9 @@ Before making changes in this repository:
 Use `git commit -s` for every new commit in this repository to add the
 required DCO `Signed-off-by` trailer. Use lowercase `-s`.
 
+Use English throughout the repository, including identifiers, code comments,
+docstrings, documentation, tests, configuration, and user-facing text.
+
 Repository boundaries:
 
 - This GitHub repository is the single source of truth for Fyrvakt application

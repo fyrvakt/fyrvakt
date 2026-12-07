@@ -2,22 +2,22 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "Arquitectura e integraciones de Fyrvakt",
-    "subtitle": "Inventario, evidencia, seguridad, observabilidad y persistencia",
-    "locale": "es",
+    "title": "Fyrvakt architecture and integrations",
+    "subtitle": "Inventory, evidence, security, observability, and persistence",
+    "locale": "en",
     "translations": {
-      "page.title": "{title} · Diagrama",
-      "diagram.description.architecture": "Diagrama de arquitectura de Fyrvakt.",
-      "legend.title": "Leyenda",
-      "legend.architecture.frontend": "Interfaz",
-      "legend.architecture.backend": "Aplicación",
-      "legend.architecture.database": "Persistencia",
-      "legend.architecture.cloud": "Plataforma",
-      "legend.architecture.security": "Seguridad",
-      "legend.architecture.external": "Externo",
-      "viewer.theme.toggle": "Cambiar tema",
-      "viewer.export.button": "Exportar",
-      "viewer.guide.open": "Explorar diagrama"
+      "page.title": "{title} · Diagram",
+      "diagram.description.architecture": "Fyrvakt architecture diagram.",
+      "legend.title": "Legend",
+      "legend.architecture.frontend": "Interface",
+      "legend.architecture.backend": "Application",
+      "legend.architecture.database": "Persistence",
+      "legend.architecture.cloud": "Platform",
+      "legend.architecture.security": "Security",
+      "legend.architecture.external": "External",
+      "viewer.theme.toggle": "Toggle theme",
+      "viewer.export.button": "Export",
+      "viewer.guide.open": "Explore diagram"
     },
     "output": ".archify/architecture-fyrvakt-integration-20261106-143245/fyrvakt-integration.html",
     "quality_profile": "showcase",
@@ -29,22 +29,22 @@
     },
     "views": [
       {
-        "id": "inventario",
-        "label": "Inventario y compatibilidad",
+        "id": "inventory",
+        "label": "Inventory and compatibility",
         "focus": ["kubernetes_api", "fyrvakt", "upstream", "evidence_cache", "web_service"],
-        "note": "La API aporta inventario; las fuentes oficiales aportan reglas verificables."
+        "note": "The API provides inventory. Official sources provide verifiable rules."
       },
       {
-        "id": "seguridad",
-        "label": "Seguridad Trivy",
+        "id": "security",
+        "label": "Trivy security",
         "focus": ["trivy_reports", "kubernetes_api", "rbac", "fyrvakt"],
-        "note": "Fyrvakt solo lista reportes CRD; no ejecuta escaneos ni modifica recursos."
+        "note": "Fyrvakt has read-only access to Trivy reports."
       },
       {
-        "id": "observabilidad",
-        "label": "Prometheus y Grafana",
+        "id": "observability",
+        "label": "Prometheus and Grafana",
         "focus": ["web_service", "prometheus", "grafana", "dashboard_config"],
-        "note": "Prometheus extrae /metrics y Grafana consulta Prometheus."
+        "note": "Prometheus scrapes /metrics, and Grafana queries Prometheus."
       }
     ]
   },
@@ -53,13 +53,13 @@
       "id": "argocd_apps",
       "type": "backend",
       "label": "Argo CD Applications",
-      "sublabel": "CRs opcionales",
+      "sublabel": "Optional CRs",
       "pos": [44, 92],
       "size": [158, 64],
-      "tag": "opcional",
+      "tag": "optional",
       "sources": [
-        {"path": "src/fyrvakt/collector.py", "line": 101, "end_line": 119, "label": "lector configurable"},
-        {"path": "charts/fyrvakt/values.yaml", "line": 76, "end_line": 84, "label": "valor Helm"}
+        {"path": "src/fyrvakt/collector.py", "line": 101, "end_line": 119, "label": "Configurable reader"},
+        {"path": "charts/fyrvakt/values.yaml", "line": 76, "end_line": 84, "label": "Helm value"}
       ]
     },
     {
@@ -67,11 +67,11 @@
       "type": "cloud",
       "label": "Kubernetes API",
       "tag": "platform team",
-      "sublabel": "inventario + CRs",
+      "sublabel": "inventory + CRs",
       "pos": [210, 246],
       "size": [160, 66],
       "sources": [
-        {"path": "src/fyrvakt/collector.py", "line": 105, "end_line": 140, "label": "endpoints leídos"}
+        {"path": "src/fyrvakt/collector.py", "line": 105, "end_line": 140, "label": "Read endpoints"}
       ]
     },
     {
@@ -81,10 +81,10 @@
       "sublabel": "CVEs · audits · secrets · SBOM",
       "pos": [44, 430],
       "size": [170, 70],
-      "tag": "opcional",
+      "tag": "optional",
       "sources": [
-        {"path": "src/fyrvakt/security.py", "line": 9, "end_line": 58, "label": "CRDs y lectura"},
-        {"path": "charts/fyrvakt/values.yaml", "line": 76, "end_line": 84, "label": "valor Helm"}
+        {"path": "src/fyrvakt/security.py", "line": 9, "end_line": 58, "label": "CRDs and read access"},
+        {"path": "charts/fyrvakt/values.yaml", "line": 76, "end_line": 84, "label": "Helm value"}
       ]
     },
     {
@@ -96,19 +96,19 @@
       "pos": [280, 430],
       "size": [166, 68],
       "sources": [
-        {"path": "base/rbac.yaml", "line": 1, "end_line": 42, "label": "permisos exactos"}
+        {"path": "base/rbac.yaml", "line": 1, "end_line": 42, "label": "Exact permissions"}
       ]
     },
     {
       "id": "upstream",
       "type": "external",
-      "label": "Fuentes upstream oficiales",
+      "label": "Official upstream sources",
       "sublabel": "HTTPS · matrices · releases",
       "pos": [516, 48],
       "size": [184, 68],
       "sources": [
-        {"path": "src/fyrvakt/providers.py", "line": 1313, "end_line": 1351, "label": "fetch y fallback"},
-        {"path": "src/fyrvakt/providers.py", "line": 1373, "end_line": 1399, "label": "proveedores registrados"}
+        {"path": "src/fyrvakt/providers.py", "line": 1313, "end_line": 1351, "label": "Fetch and fallback"},
+        {"path": "src/fyrvakt/providers.py", "line": 1373, "end_line": 1399, "label": "Registered providers"}
       ]
     },
     {
@@ -120,8 +120,8 @@
       "size": [174, 72],
       "tag": "UID 65532",
       "sources": [
-        {"path": "src/fyrvakt/app.py", "line": 85, "end_line": 124, "label": "ciclo de escaneo"},
-        {"path": "src/fyrvakt/app.py", "line": 40, "end_line": 69, "label": "estado y métricas"}
+        {"path": "src/fyrvakt/app.py", "line": 85, "end_line": 124, "label": "Scan loop"},
+        {"path": "src/fyrvakt/app.py", "line": 40, "end_line": 69, "label": "State and metrics"}
       ]
     },
     {
@@ -134,20 +134,20 @@
       "size": [166, 64],
       "sources": [
         {"path": "src/fyrvakt/providers.py", "line": 1336, "end_line": 1351, "label": "cache fresh/stale"},
-        {"path": "charts/fyrvakt/values.yaml", "line": 90, "end_line": 97, "label": "persistencia"}
+        {"path": "charts/fyrvakt/values.yaml", "line": 90, "end_line": 97, "label": "persistence"}
       ]
     },
     {
       "id": "postgres",
       "type": "database",
       "label": "PostgreSQL / CloudNativePG",
-      "sublabel": "usuarios · sesiones · historial",
+      "sublabel": "users · sessions · history",
       "pos": [720, 500],
       "size": [190, 64],
-      "tag": "opcional",
+      "tag": "optional",
       "sources": [
-        {"path": "src/fyrvakt/database.py", "line": 81, "end_line": 104, "label": "conexión y esquema"},
-        {"path": "charts/fyrvakt/values.yaml", "line": 140, "end_line": 145, "label": "configuración"}
+        {"path": "src/fyrvakt/database.py", "line": 81, "end_line": 104, "label": "Connection and schema"},
+        {"path": "charts/fyrvakt/values.yaml", "line": 140, "end_line": 145, "label": "Configuration"}
       ]
     },
     {
@@ -159,7 +159,7 @@
       "pos": [760, 246],
       "size": [166, 68],
       "sources": [
-        {"path": "src/fyrvakt/metrics.py", "line": 14, "end_line": 99, "label": "métricas exportadas"},
+        {"path": "src/fyrvakt/metrics.py", "line": 14, "end_line": 99, "label": "Exported metrics"},
         {"path": "charts/fyrvakt/templates/servicemonitor.yaml", "line": 11, "end_line": 19, "label": "scrape /metrics"}
       ]
     },
@@ -167,23 +167,23 @@
       "id": "prometheus",
       "type": "external",
       "label": "Prometheus",
-      "sublabel": "scraper de /metrics",
+      "sublabel": "scrapes /metrics",
       "pos": [760, 70],
       "size": [154, 62],
-      "tag": "opcional",
+      "tag": "optional",
       "sources": [
         {"path": "charts/fyrvakt/templates/servicemonitor.yaml", "line": 1, "end_line": 20, "label": "ServiceMonitor"},
-        {"path": "charts/fyrvakt/values.yaml", "line": 120, "end_line": 125, "label": "configuración"}
+        {"path": "charts/fyrvakt/values.yaml", "line": 120, "end_line": 125, "label": "Configuration"}
       ]
     },
     {
       "id": "grafana",
       "type": "frontend",
       "label": "Grafana",
-      "sublabel": "dashboard de compatibilidad",
+      "sublabel": "compatibility dashboard",
       "pos": [1020, 70],
       "size": [174, 64],
-      "tag": "opcional",
+      "tag": "optional",
       "sources": [
         {"path": "charts/fyrvakt/templates/grafana-dashboard.yaml", "line": 1, "end_line": 18, "label": "dashboard ConfigMap"}
       ]
@@ -193,37 +193,37 @@
       "type": "cloud",
       "label": "Dashboard ConfigMap",
       "tag": "Fyrvakt maintainers",
-      "sublabel": "descubierto por sidecar",
+      "sublabel": "discovered by sidecar",
       "pos": [1010, 470],
       "size": [180, 64],
       "sources": [
-        {"path": "components/monitoring/kustomization.yaml", "line": 1, "end_line": 15, "label": "componente opcional"},
-        {"path": "charts/fyrvakt/templates/grafana-dashboard.yaml", "line": 1, "end_line": 18, "label": "template Helm"}
+        {"path": "components/monitoring/kustomization.yaml", "line": 1, "end_line": 15, "label": "Optional component"},
+        {"path": "charts/fyrvakt/templates/grafana-dashboard.yaml", "line": 1, "end_line": 18, "label": "Helm template"}
       ]
     },
     {
       "id": "operator",
       "type": "external",
-      "label": "Usuario / operador",
-      "sublabel": "navegador y API client",
+      "label": "User / operator",
+      "sublabel": "browser and API client",
       "pos": [1020, 246],
       "size": [166, 64],
       "sources": [
-        {"path": "src/fyrvakt/app.py", "line": 25, "end_line": 30, "label": "assets web"},
-        {"path": "src/fyrvakt/metrics.py", "line": 29, "end_line": 36, "label": "inventario expuesto"}
+        {"path": "src/fyrvakt/app.py", "line": 25, "end_line": 30, "label": "Web assets"},
+        {"path": "src/fyrvakt/metrics.py", "line": 29, "end_line": 36, "label": "Exported inventory"}
       ]
     }
   ],
   "boundaries": [
     {
       "kind": "region",
-      "label": "Cluster Kubernetes",
+      "label": "Kubernetes cluster",
       "wraps": ["argocd_apps", "kubernetes_api", "trivy_reports", "rbac", "fyrvakt", "evidence_cache", "postgres", "web_service", "prometheus", "grafana", "dashboard_config"],
       "pad": 24
     },
     {
       "kind": "security-group",
-      "label": "namespace fyrvakt · identidad read-only",
+      "label": "fyrvakt namespace · read-only identity",
       "wraps": ["rbac", "fyrvakt", "evidence_cache", "postgres", "web_service", "dashboard_config"],
       "pad": 15
     }
@@ -232,43 +232,43 @@
     {"from": "argocd_apps", "to": "kubernetes_api", "label": "Application CRs", "variant": "dashed"},
     {"from": "trivy_reports", "to": "kubernetes_api", "label": "report CRs", "variant": "security"},
     {"from": "rbac", "to": "fyrvakt", "label": "ServiceAccount binding", "variant": "security"},
-    {"from": "kubernetes_api", "to": "fyrvakt", "label": "HTTPS list · inventario", "variant": "emphasis"},
-    {"from": "upstream", "to": "fyrvakt", "label": "evidencia HTTPS", "variant": "dashed"},
+    {"from": "kubernetes_api", "to": "fyrvakt", "label": "HTTPS list · inventory", "variant": "emphasis"},
+    {"from": "upstream", "to": "fyrvakt", "label": "HTTPS evidence", "variant": "dashed"},
     {"from": "fyrvakt", "to": "evidence_cache", "label": "snapshots + checksum"},
-    {"from": "fyrvakt", "to": "postgres", "label": "auth + historial", "variant": "dashed"},
+    {"from": "fyrvakt", "to": "postgres", "label": "auth + history", "variant": "dashed"},
     {"from": "fyrvakt", "to": "web_service", "label": "HTTP :8080", "variant": "emphasis"},
     {"from": "operator", "to": "web_service", "label": "UI + JSON API", "variant": "emphasis"},
     {"from": "prometheus", "to": "web_service", "label": "GET /metrics", "variant": "dashed"},
     {"from": "grafana", "to": "prometheus", "label": "PromQL"},
     {"from": "dashboard_config", "to": "grafana", "label": "sidecar discovery", "variant": "dashed"},
-    {"from": "operator", "to": "grafana", "label": "consulta dashboards", "variant": "dashed"}
+    {"from": "operator", "to": "grafana", "label": "views dashboards", "variant": "dashed"}
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "Información base",
+      "title": "Core information",
       "items": [
-        "Kubernetes API + ClusterRole list-only producen inventario y versiones",
-        "Las fuentes upstream aportan matrices; stale o unknown nunca se vuelven supported",
-        "El cache conserva evidencia y checksum cuando una fuente temporalmente falla"
+        "The Kubernetes API and a list-only ClusterRole provide inventory and versions",
+        "Upstream sources provide compatibility matrices. A supported result requires current evidence.",
+        "The cache retains evidence and checksums during temporary source outages"
       ]
     },
     {
       "dot": "rose",
-      "title": "Integraciones opcionales",
+      "title": "Optional integrations",
       "items": [
-        "Argo CD agrega propiedad, sync y health de Applications",
-        "Trivy Operator debe crear los report CRs; Fyrvakt solamente los lee",
-        "PostgreSQL habilita autenticación, propuestas, auditoría e historial"
+        "Argo CD adds Application ownership, sync status, and health",
+        "Trivy Operator creates reports that Fyrvakt reads",
+        "PostgreSQL enables authentication, proposals, auditing, and history"
       ]
     },
     {
       "dot": "emerald",
-      "title": "Observabilidad",
+      "title": "Observability",
       "items": [
-        "Prometheus extrae /metrics: Fyrvakt nunca consulta Prometheus",
-        "Grafana consulta Prometheus y descubre el dashboard ConfigMap",
-        "ServiceMonitor, PrometheusRule y dashboard son recursos opt-in"
+        "Prometheus scrapes the Fyrvakt /metrics endpoint",
+        "Grafana queries Prometheus and discovers the dashboard ConfigMap",
+        "The ServiceMonitor, PrometheusRule, and dashboard are opt-in resources"
       ]
     }
   ]

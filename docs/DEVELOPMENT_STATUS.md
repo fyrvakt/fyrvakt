@@ -117,6 +117,7 @@ git diff --check
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-07 | Use English throughout the repository, including the interactive integration diagram. | Give contributors and users a consistent language across source, documentation, and interfaces. |
 | 2026-12-07 | Adopt Fyrvakt as the sole product and runtime identity and use the lighthouse mark across the application. | Keep user-facing branding, package names, deployment resources, observability contracts, and release artifacts consistent. |
 | 2026-11-30 | Require DCO sign-off on new commits using `git commit -s`. | Record each contributor's certification that they have the right to submit their contribution. |
 | 2026-11-24 | Define feed schema v1 with integer-only canonical JSON and a digest over the normalized envelope excluding `feed_revision`. | Keep revision generation deterministic across languages and avoid a self-referential digest while leaving publication policy independent. |
