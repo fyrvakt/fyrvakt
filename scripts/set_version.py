@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronize Kubit's release version across packaging and deployment files."""
+"""Synchronize Fyrvakt's release version across packaging and deployment files."""
 
 import argparse
 import re
@@ -21,10 +21,10 @@ def source_version() -> str:
 def expected_fragments(version: str) -> dict[str, tuple[str, ...]]:
     return {
         "pyproject.toml": (f'version = "{version}"',),
-        "charts/kubit/Chart.yaml": (f"version: {version}", f'appVersion: "{version}"'),
-        "base/deployment.yaml": (f"image: ghcr.io/lcontreras48/kubit:{version}",),
+        "charts/fyrvakt/Chart.yaml": (f"version: {version}", f'appVersion: "{version}"'),
+        "base/deployment.yaml": (f"image: ghcr.io/fyrvakt/fyrvakt:{version}",),
         "base/README.md": (f"?ref=v{version}", f"newTag: {version}"),
-        "README.md": (f"source version is `{version}`", f"ghcr.io/lcontreras48/kubit:{version}"),
+        "README.md": (f"source version is `{version}`", f"ghcr.io/fyrvakt/fyrvakt:{version}"),
     }
 
 
@@ -49,16 +49,16 @@ def replace_once(relative_path: str, old: str, new: str) -> None:
 
 def update(current: str, target: str) -> None:
     replace_once("pyproject.toml", f'version = "{current}"', f'version = "{target}"')
-    replace_once("charts/kubit/Chart.yaml", f"version: {current}", f"version: {target}")
+    replace_once("charts/fyrvakt/Chart.yaml", f"version: {current}", f"version: {target}")
     replace_once(
-        "charts/kubit/Chart.yaml",
+        "charts/fyrvakt/Chart.yaml",
         f'appVersion: "{current}"',
         f'appVersion: "{target}"',
     )
     replace_once(
         "base/deployment.yaml",
-        f"image: ghcr.io/lcontreras48/kubit:{current}",
-        f"image: ghcr.io/lcontreras48/kubit:{target}",
+        f"image: ghcr.io/fyrvakt/fyrvakt:{current}",
+        f"image: ghcr.io/fyrvakt/fyrvakt:{target}",
     )
     replace_once("base/README.md", f"?ref=v{current}", f"?ref=v{target}")
     replace_once("base/README.md", f"newTag: {current}", f"newTag: {target}")
@@ -69,8 +69,8 @@ def update(current: str, target: str) -> None:
     )
     replace_once(
         "README.md",
-        f"ghcr.io/lcontreras48/kubit:{current}",
-        f"ghcr.io/lcontreras48/kubit:{target}",
+        f"ghcr.io/fyrvakt/fyrvakt:{current}",
+        f"ghcr.io/fyrvakt/fyrvakt:{target}",
     )
 
 

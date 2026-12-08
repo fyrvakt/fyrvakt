@@ -1,7 +1,7 @@
 # Container image and release ownership
 
 The application source, container build, Kubernetes resources, Helm chart, and
-release automation live in this repository. The former `ics-docker/kubit`
+release automation live in this repository. The former `ics-docker/fyrvakt`
 repository is no longer required for new releases.
 
 ## Local build
@@ -9,11 +9,11 @@ repository is no longer required for new releases.
 ```bash
 version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' pyproject.toml)"
 docker build \
-  --build-arg "KUBIT_COMMIT=$(git rev-parse HEAD)" \
-  --build-arg "KUBIT_VERSION=${version}" \
-  --tag "kubit:${version}" .
-docker run --rm --entrypoint python "kubit:${version}" -c \
-  'from importlib.metadata import version; print(version("kubit"))'
+  --build-arg "FYRVAKT_COMMIT=$(git rev-parse HEAD)" \
+  --build-arg "FYRVAKT_VERSION=${version}" \
+  --tag "fyrvakt:${version}" .
+docker run --rm --entrypoint python "fyrvakt:${version}" -c \
+  'from importlib.metadata import version; print(version("fyrvakt"))'
 ```
 
 The runtime image runs as UID/GID `65532`, installs dependencies from wheels
@@ -29,7 +29,7 @@ Application and chart versions are kept equal. For a new release:
 2. Run the test, Helm, Kustomize, and container checks from `CONTRIBUTING.md`.
 3. Merge the release commit, then push the matching tag, for example `v1.3.0`.
 
-The `Release Kubit` workflow verifies these versions, publishes multi-platform
+The `Release Fyrvakt` workflow verifies these versions, publishes multi-platform
 `linux/amd64` and `linux/arm64` images to GHCR, attaches SBOM/provenance
 attestations, packages the Helm chart, and creates a GitHub Release. It publishes
 the exact version, major/minor, and `latest` image tags. Deployments and charts
@@ -40,7 +40,7 @@ use the exact version tag.
 - GitHub Actions must be enabled for the repository.
 - Repository or organization policy must allow the workflow's declared
   `contents: write` and `packages: write` permissions.
-- After the first image is published, set the `lcontreras48/kubit` container
+- After the first image is published, set the `fyrvakt/fyrvakt` container
   package visibility to public if anonymous cluster pulls are required.
   Otherwise configure the chart's `imagePullSecrets` with registry credentials.
 - Protect release tags from deletion or force updates if the repository policy
@@ -48,6 +48,6 @@ use the exact version tag.
 
 No GitLab deploy token, cross-project `CI_JOB_TOKEN`, source clone, or downstream
 pipeline is needed. Once the first GHCR image and GitHub Release are verified,
-the old `ics-docker/kubit` pipeline can be disabled and that repository can be
+the old `ics-docker/fyrvakt` pipeline can be disabled and that repository can be
 archived. Keep it read-only until the migration has been observed successfully
 in at least one release.

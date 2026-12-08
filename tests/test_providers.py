@@ -4,7 +4,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from kubit.providers import (
+from fyrvakt.providers import (
     ArgoCDTestedVersionsProvider,
     CloudNativePGProvider,
     ClickHouseOperatorCompatibilityProvider,
@@ -27,7 +27,7 @@ from kubit.providers import (
     TalosReleaseProvider,
     TextClient,
 )
-from kubit.models import Component
+from fyrvakt.models import Component
 
 
 FIXTURES = Path(__file__).parent / "fixtures"

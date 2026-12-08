@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: kubit-config
+  name: fyrvakt-config
   labels:
-    app.kubernetes.io/name: kubit
+    app.kubernetes.io/name: fyrvakt
 data:
   CLUSTER_NAME: cluster
   LOG_LEVEL: INFO

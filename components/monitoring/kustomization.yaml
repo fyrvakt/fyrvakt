@@ -6,9 +6,9 @@ resources:
   - prometheusrule.yaml
 
 configMapGenerator:
-  - name: grafana-kubit-dashboards
+  - name: grafana-fyrvakt-dashboards
     files:
-      - kubit-compatibility.json=dashboard.json
+      - fyrvakt-compatibility.json=dashboard.json
     options:
       disableNameSuffixHash: true
       labels:

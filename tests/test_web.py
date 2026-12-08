@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from kubit.app import (
+from fyrvakt.app import (
     State,
     WEB_ASSETS,
     WEB_ROOT,
@@ -13,16 +13,16 @@ from kubit.app import (
     require_collected_sbom_report,
     require_discovered_component,
 )
-from kubit.models import Component
-from kubit.source_validation import SourceValidationError
+from fyrvakt.models import Component
+from fyrvakt.source_validation import SourceValidationError
 
 
 class WebInterfaceTest(unittest.TestCase):
     def test_optional_integration_environment_flags(self):
-        with patch("kubit.app.os.getenv", return_value=None):
+        with patch("fyrvakt.app.os.getenv", return_value=None):
             self.assertTrue(environment_flag("EXAMPLE"))
         for value in ("false", "0", "no", "off"):
-            with self.subTest(value=value), patch("kubit.app.os.getenv", return_value=value):
+            with self.subTest(value=value), patch("fyrvakt.app.os.getenv", return_value=value):
                 self.assertFalse(environment_flag("EXAMPLE"))
 
     def test_release_version_matches_deployment_artifacts(self):
@@ -35,12 +35,12 @@ class WebInterfaceTest(unittest.TestCase):
         self.assertIsNotNone(version_match)
         version = version_match.group(1)
         self.assertRegex(version, r"^[0-9]+\.[0-9]+\.[0-9]+$")
-        chart = (root / "charts" / "kubit" / "Chart.yaml").read_text()
+        chart = (root / "charts" / "fyrvakt" / "Chart.yaml").read_text()
         self.assertIn(f'appVersion: "{version}"', chart)
-        values = (root / "charts" / "kubit" / "values.yaml").read_text()
-        self.assertIn("repository: ghcr.io/lcontreras48/kubit", values)
+        values = (root / "charts" / "fyrvakt" / "values.yaml").read_text()
+        self.assertIn("repository: ghcr.io/fyrvakt/fyrvakt", values)
         deployment = (root / "base" / "deployment.yaml").read_text()
-        self.assertIn(f"image: ghcr.io/lcontreras48/kubit:{version}", deployment)
+        self.assertIn(f"image: ghcr.io/fyrvakt/fyrvakt:{version}", deployment)
         config = (root / "base" / "configmap.yaml").read_text()
         self.assertIn("CLUSTER_NAME: cluster", config)
         self.assertNotIn("sandbox", config.lower())
@@ -53,7 +53,7 @@ class WebInterfaceTest(unittest.TestCase):
         dashboard = json.loads(dashboard_source)
         self.assertEqual(
             dashboard_source,
-            (root / "charts" / "kubit" / "files" / "dashboards" / "kubit-compatibility.json").read_text(),
+            (root / "charts" / "fyrvakt" / "files" / "dashboards" / "fyrvakt-compatibility.json").read_text(),
         )
         panels = {panel["title"]: panel for panel in dashboard["panels"]}
         self.assertIn("Action required", panels)
@@ -76,7 +76,8 @@ class WebInterfaceTest(unittest.TestCase):
                 self.assertTrue(asset.is_file())
                 self.assertGreater(asset.stat().st_size, 100)
                 self.assertTrue(content_type)
-        self.assertIn("Kubernetes Unified Baseline &amp; Interoperability Tracker", (WEB_ROOT / "index.html").read_text())
+        self.assertIn("Fyrvakt — Kubernetes cluster visibility", (WEB_ROOT / "index.html").read_text())
+        self.assertIn('class="lighthouse-lantern"', (WEB_ROOT / "index.html").read_text())
         self.assertIn("Evidence-based compatibility intelligence for your Kubernetes stack", (WEB_ROOT / "index.html").read_text())
         self.assertIn('data-inventory-filter="attention"', (WEB_ROOT / "index.html").read_text())
         self.assertIn('id="baseline-kubernetes"', (WEB_ROOT / "index.html").read_text())
@@ -85,7 +86,7 @@ class WebInterfaceTest(unittest.TestCase):
         self.assertIn("application-toggle", (WEB_ROOT / "app.js").read_text())
         self.assertIn("application-summary-row", (WEB_ROOT / "styles.css").read_text())
         self.assertIn('id="theme-toggle"', (WEB_ROOT / "index.html").read_text())
-        self.assertIn("kubit.theme.v1", (WEB_ROOT / "app.js").read_text())
+        self.assertIn("fyrvakt.theme.v1", (WEB_ROOT / "app.js").read_text())
         self.assertIn('data-theme="light"', (WEB_ROOT / "styles.css").read_text())
         self.assertIn("--application-summary: #142f4b", (WEB_ROOT / "styles.css").read_text())
         self.assertIn("--application-summary: #e5eeff", (WEB_ROOT / "styles.css").read_text())
@@ -97,7 +98,7 @@ class WebInterfaceTest(unittest.TestCase):
         self.assertIn("Blue frame: application group", (WEB_ROOT / "index.html").read_text())
         self.assertIn("renderRelationships", (WEB_ROOT / "app.js").read_text())
         self.assertIn('id="footer-version">Version loading…', (WEB_ROOT / "index.html").read_text())
-        self.assertIn('`Version ${report.kubit_version || "unknown"}`', (WEB_ROOT / "app.js").read_text())
+        self.assertIn('`Version ${report.fyrvakt_version || "unknown"}`', (WEB_ROOT / "app.js").read_text())
         self.assertIn("Verified against", (WEB_ROOT / "index.html").read_text())
         self.assertIn('data-view="sources"', (WEB_ROOT / "index.html").read_text())
         self.assertIn('data-view="security"', (WEB_ROOT / "index.html").read_text())
@@ -194,9 +195,9 @@ class WebInterfaceTest(unittest.TestCase):
     def test_report_exposes_deployment_cluster_name(self):
         state = State()
         state.cluster_name = "sandbox-test"
-        with patch("kubit.app.application_version", return_value="1.0.0"):
+        with patch("fyrvakt.app.application_version", return_value="1.0.0"):
             report = current_report(state)
-        self.assertEqual(report["kubit_version"], "1.0.0")
+        self.assertEqual(report["fyrvakt_version"], "1.0.0")
         self.assertEqual(report["cluster"], "sandbox-test")
         self.assertFalse(report["ready"])
         self.assertEqual(report["security"]["status"], "unknown")

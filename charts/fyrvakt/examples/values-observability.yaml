@@ -1,0 +1,33 @@
+config:
+  clusterName: production
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: fyrvakt.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: fyrvakt-tls
+      hosts:
+        - fyrvakt.example.com
+
+serviceMonitor:
+  enabled: true
+  labels:
+    release: prometheus
+
+prometheusRule:
+  enabled: true
+  labels:
+    release: prometheus
+
+grafanaDashboard:
+  enabled: true
+
+persistence:
+  storageClass: standard
+  size: 1Gi
+

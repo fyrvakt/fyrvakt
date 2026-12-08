@@ -1,29 +1,29 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kubit
+  name: fyrvakt
   labels:
-    app.kubernetes.io/name: kubit
-    app.kubernetes.io/part-of: kubit
+    app.kubernetes.io/name: fyrvakt
+    app.kubernetes.io/part-of: fyrvakt
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: kubit
+      app.kubernetes.io/name: fyrvakt
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: kubit
-        app.kubernetes.io/part-of: kubit
+        app.kubernetes.io/name: fyrvakt
+        app.kubernetes.io/part-of: fyrvakt
     spec:
-      serviceAccountName: kubit
+      serviceAccountName: fyrvakt
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: kubit
+              app.kubernetes.io/name: fyrvakt
       securityContext:
         runAsNonRoot: true
         fsGroup: 65532
@@ -31,17 +31,17 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: kubit
-          image: ghcr.io/lcontreras48/kubit:1.5.1
+        - name: fyrvakt
+          image: ghcr.io/fyrvakt/fyrvakt:1.6.0
           imagePullPolicy: IfNotPresent
           env:
             - name: PYTHONDONTWRITEBYTECODE
               value: "1"
             - name: CACHE_DIR
-              value: /var/cache/kubit
+              value: /var/cache/fyrvakt
           envFrom:
             - configMapRef:
-                name: kubit-config
+                name: fyrvakt-config
           ports:
             - name: http
               containerPort: 8080
@@ -72,8 +72,8 @@ spec:
             readOnlyRootFilesystem: true
           volumeMounts:
             - name: evidence-cache
-              mountPath: /var/cache/kubit
+              mountPath: /var/cache/fyrvakt
       volumes:
         - name: evidence-cache
           persistentVolumeClaim:
-            claimName: kubit-evidence-cache
+            claimName: fyrvakt-evidence-cache

@@ -1,6 +1,6 @@
 import unittest
 
-from kubit.versions import image_tag, parse
+from fyrvakt.versions import image_tag, parse
 
 
 class VersionsTest(unittest.TestCase):

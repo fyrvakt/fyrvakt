@@ -1,16 +1,16 @@
 # Cluster-local PostgreSQL component
 
 This component adds a single-instance PostgreSQL database managed by
-CloudNativePG for Kubit's users, sessions, source proposals, audit events, and
+CloudNativePG for Fyrvakt's users, sessions, source proposals, audit events, and
 scan history. The CloudNativePG operator and CRDs must already exist in the
 cluster. The component does not install or upgrade the operator.
 
 Create two Secrets in the target namespace before including this component:
 
-- `kubit-db-app`, type `kubernetes.io/basic-auth`, containing `username: kubit`
+- `fyrvakt-db-app`, type `kubernetes.io/basic-auth`, containing `username: fyrvakt`
   and an independently generated `password`. CloudNativePG uses it to create
-  the `kubit` database owner and Kubit uses it for connections.
-- `kubit-auth-bootstrap`, containing `bootstrap-admin-password`, the initial
+  the `fyrvakt` database owner and Fyrvakt uses it for connections.
+- `fyrvakt-auth-bootstrap`, containing `bootstrap-admin-password`, the initial
   local administrator password of at least 12 characters.
 
 Installations using a secret manager may generate these destination Secrets
@@ -18,7 +18,7 @@ through their preferred operator. Keep secret-manager authentication and policy
 configuration in the infrastructure repository that owns the cluster.
 
 The bootstrap password is used only when the users table is empty. Restarting
-Kubit does not reset an existing administrator. Do not store either Secret in
+Fyrvakt does not reset an existing administrator. Do not store either Secret in
 Git. After the first successful administrator login, rotate the bootstrap
 value or remove that Secret; it is not needed while the database already
 contains users.
@@ -39,5 +39,5 @@ before production use. Move directly to three instances if database HA becomes
 a requirement.
 
 Do not enable this component when the installed CloudNativePG/Kubernetes
-combination lacks official upstream support. Kubit must report that condition
+combination lacks official upstream support. Fyrvakt must report that condition
 as unsupported rather than assuming the operator will be reliable.

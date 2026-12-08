@@ -1,7 +1,7 @@
 import unittest
 
-from kubit.models import Component
-from kubit.upgrade import evaluate_kubernetes_target
+from fyrvakt.models import Component
+from fyrvakt.upgrade import evaluate_kubernetes_target
 
 
 class UpgradeReadinessTest(unittest.TestCase):

@@ -4,7 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
-from kubit.feed import (
+from fyrvakt.feed import (
     FeedValidationError,
     canonical_json,
     compute_feed_revision,

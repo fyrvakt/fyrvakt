@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import Mock
 
-from kubit.applications import build_application_components
-from kubit.collector import Collector, KubernetesAPI, _application_role
-from kubit.models import Component
+from fyrvakt.applications import build_application_components
+from fyrvakt.collector import Collector, KubernetesAPI, _application_role
+from fyrvakt.models import Component
 
 
 class FakeAPI:

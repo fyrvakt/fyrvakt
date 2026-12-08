@@ -1,14 +1,14 @@
 import unittest
 
-from kubit.metrics import render
-from kubit.models import Component, ProviderState, Result
+from fyrvakt.metrics import render
+from fyrvakt.models import Component, ProviderState, Result
 
 
 class MetricsTest(unittest.TestCase):
     def test_marks_disabled_security_collection(self):
         output = render([], [], True, 0, security={"enabled": False})
-        self.assertIn("kubit_security_collector_enabled 0", output)
-        self.assertIn("kubit_security_collector_available 0", output)
+        self.assertIn("fyrvakt_security_collector_enabled 0", output)
+        self.assertIn("fyrvakt_security_collector_available 0", output)
 
     def test_exports_evidence_state_and_stale_result(self):
         output = render(
@@ -57,7 +57,7 @@ class MetricsTest(unittest.TestCase):
                 ],
             },
         )
-        self.assertIn('kubit_compatibility_results{status="stale"} 1', output)
+        self.assertIn('fyrvakt_compatibility_results{status="stale"} 1', output)
         self.assertIn('evidence_status="stale"', output)
         self.assertIn('reason="evidence expired"', output)
         self.assertIn('evidence_provider="cnpg"', output)
@@ -67,13 +67,13 @@ class MetricsTest(unittest.TestCase):
         self.assertIn('component_instance="cloudnative-pg"', output)
         self.assertIn('application="cloudnative-pg"', output)
         self.assertIn('application_role="core"', output)
-        self.assertIn('kubit_component_runtime_pods{component="cloudnativepg"', output)
-        self.assertIn('kubit_evidence_provider_info{provider="cnpg"', output)
-        self.assertIn("kubit_security_collector_available 1", output)
-        self.assertIn("kubit_security_collector_enabled 1", output)
-        self.assertIn('kubit_security_summary{finding_type="vulnerabilities"} 3', output)
-        self.assertIn('kubit_security_coverage_containers{state="covered"} 1', output)
-        self.assertIn('kubit_security_report_findings{report_type="vulnerability"', output)
+        self.assertIn('fyrvakt_component_runtime_pods{component="cloudnativepg"', output)
+        self.assertIn('fyrvakt_evidence_provider_info{provider="cnpg"', output)
+        self.assertIn("fyrvakt_security_collector_available 1", output)
+        self.assertIn("fyrvakt_security_collector_enabled 1", output)
+        self.assertIn('fyrvakt_security_summary{finding_type="vulnerabilities"} 3', output)
+        self.assertIn('fyrvakt_security_coverage_containers{state="covered"} 1', output)
+        self.assertIn('fyrvakt_security_report_findings{report_type="vulnerability"', output)
         self.assertNotIn("vulnerability_id=", output)
 
 

@@ -1,6 +1,6 @@
-# Kubit
+# Fyrvakt
 
-**Kubernetes Unified Baseline & Interoperability Tracker**
+**Kubernetes cluster visibility and compatibility intelligence**
 
 > Development continuity: read
 > [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md) before continuing
@@ -10,7 +10,7 @@
 Open-source Kubernetes compatibility intelligence that automatically inventories
 your cluster and validates components against official upstream evidence.
 
-Kubit treats Kubernetes as the central compatibility axis. It first evaluates
+Fyrvakt treats Kubernetes as the central compatibility axis. It first evaluates
 the control plane, nodes, runtimes, and networking components, then checks every
 detected platform application against the observed or proposed Kubernetes
 version. Missing or unverifiable compatibility evidence remains `unknown`; it
@@ -30,59 +30,59 @@ is never inferred as supported.
 
 ## What provides each view
 
-The base inventory requires only the Kubernetes API and Kubit's read-only
+The base inventory requires only the Kubernetes API and Fyrvakt's read-only
 ClusterRole. Additional views appear when their producers are installed:
 
-| Information in Kubit | Additional requirement |
+| Information in Fyrvakt | Additional requirement |
 | --- | --- |
-| Nodes, runtimes, workloads, images, CRDs | none beyond Kubernetes API + Kubit RBAC |
+| Nodes, runtimes, workloads, images, CRDs | none beyond Kubernetes API + Fyrvakt RBAC |
 | Argo CD application ownership and sync/health | Argo CD CRDs and the optional Argo CD read permission |
 | CVEs, misconfigurations, exposed secrets, SBOMs | Trivy Operator report CRDs and the optional Trivy read permission |
-| Prometheus time series and alerts | Prometheus scraping Kubit's `/metrics`; Kubit does not query Prometheus |
+| Prometheus time series and alerts | Prometheus scraping Fyrvakt's `/metrics`; Fyrvakt does not query Prometheus |
 | Grafana dashboard | Grafana dashboard-sidecar discovery |
 | Authentication and retained history | PostgreSQL or the optional CloudNativePG component |
 
 See [`docs/integrations.md`](docs/integrations.md) for official repositories,
 installation examples, configuration switches, exact RBAC, and data direction.
-The [interactive integration architecture](.archify/architecture-kubit-integration-20261106-143245/kubit-integration.html)
+The [interactive integration architecture](.archify/architecture-fyrvakt-integration-20261106-143245/fyrvakt-integration.html)
 shows the same relationships, ownership boundaries, and optional data paths.
 
 ## Project status
 
-Kubit is currently an early-stage project. The source version is `1.5.1`.
+Fyrvakt is currently an early-stage project. The source version is `1.6.0`.
 Production use requires an explicit review of high availability, database
 recovery, provider coverage, resource sizing, and cluster security policy.
 
 ## Repository layout
 
 ```text
-src/kubit/                 collector, compatibility engine, API, and web UI
+src/fyrvakt/                 collector, compatibility engine, API, and web UI
 Dockerfile                  multi-stage non-root container image build
 base/                      neutral reusable Kubernetes resources
 components/monitoring/     optional Prometheus and Grafana resources
 components/postgres/       optional CloudNativePG database component
-charts/kubit/               configurable Helm chart and example values
+charts/fyrvakt/               configurable Helm chart and example values
 tests/                     unit and regression tests
 ```
 
 ## Development
 
-Kubit requires Python 3.11 or newer.
+Fyrvakt requires Python 3.11 or newer.
 
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 python3 -m json.tool components/monitoring/dashboard.json >/dev/null
 kubectl kustomize base >/dev/null
-docker build -t kubit:dev .
+docker build -t fyrvakt:dev .
 ```
 
 The public manifests and Helm chart use the release image
-`ghcr.io/lcontreras48/kubit:1.5.1`. Release tags build the application image,
+`ghcr.io/fyrvakt/fyrvakt:1.6.0`. Release tags build the application image,
 publish immutable version tags to GHCR, package the Helm chart, and create the
 corresponding GitHub Release from this repository.
 
 Container build, registry publishing, required GitHub settings, and migration
-from the former `ics-docker/kubit` project are documented in
+from the former `ics-docker/fyrvakt` project are documented in
 [`docs/container-image.md`](docs/container-image.md).
 
 ## Helm installation
@@ -93,16 +93,16 @@ Secrets, Prometheus Operator resources, Grafana dashboard discovery, and an
 optional CloudNativePG cluster.
 
 ```bash
-helm upgrade --install kubit ./charts/kubit \
-  --namespace kubit --create-namespace \
+helm upgrade --install fyrvakt ./charts/fyrvakt \
+  --namespace fyrvakt --create-namespace \
   --set config.clusterName=my-cluster
 ```
 
-See [`charts/kubit/README.md`](charts/kubit/README.md) and the example values
-under [`charts/kubit/examples`](charts/kubit/examples). The existing Kustomize
+See [`charts/fyrvakt/README.md`](charts/fyrvakt/README.md) and the example values
+under [`charts/fyrvakt/examples`](charts/fyrvakt/examples). The existing Kustomize
 base remains available for consumers that prefer overlays.
 
-The raw Kustomize base installs directly into the `kubit` namespace without an
+The raw Kustomize base installs directly into the `fyrvakt` namespace without an
 environment-specific overlay:
 
 ```bash
@@ -129,15 +129,15 @@ no sandbox name or cluster-specific interval is embedded in this project. See
 ## Compatibility evidence
 
 Providers retrieve compatibility information from official documentation and
-release metadata. If evidence cannot be verified or becomes stale, Kubit
+release metadata. If evidence cannot be verified or becomes stale, Fyrvakt
 returns `unknown` or `stale` instead of manufacturing a green result.
 
 The proposed evolution from per-installation provider snapshots to a
 versioned, validated compatibility feed is documented in
 [`docs/evidence-feed.md`](docs/evidence-feed.md). Official upstream documents
-remain authoritative; the feed is intended to become Kubit's reproducible
+remain authoritative; the feed is intended to become Fyrvakt's reproducible
 operational source of truth. Implementation is tracked in
-[GitHub issue #7](https://github.com/lcontreras48/kubit/issues/7) and is subject
+[GitHub issue #7](https://github.com/fyrvakt/fyrvakt/issues/7) and is subject
 to maintainer approval.
 
 Direct providers include Kubernetes version skew, CloudNativePG, Talos,
@@ -161,12 +161,12 @@ generated Kubernetes Secrets. No default credentials are included. See
 Contributions are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md),
 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), and [`SECURITY.md`](SECURITY.md).
 Do not report vulnerabilities through public issues.
-Kubit follows the
+Fyrvakt follows the
 [CNCF Code of Conduct](https://github.com/cncf/foundation/blob/main/code-of-conduct.md).
 
 ## License
 
-Kubit is licensed under the [Apache License 2.0](LICENSE).
+Fyrvakt is licensed under the [Apache License 2.0](LICENSE).
 
 
 Using Fyrvakt? Please open a pull request to add your organization to [ADOPTERS.md](ADOPTERS.md).

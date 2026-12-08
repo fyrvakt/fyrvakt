@@ -1,4 +1,4 @@
-name: Release Kubit
+name: Release Fyrvakt
 
 on:
   push:
@@ -22,19 +22,19 @@ jobs:
       - name: Verify release versions
         shell: bash
         run: |
-          chart_version="$(helm show chart charts/kubit | awk '$1 == "version:" { print $2 }')"
+          chart_version="$(helm show chart charts/fyrvakt | awk '$1 == "version:" { print $2 }')"
           app_version="$(awk -F '"' '$1 == "version = " { print $2; exit }' pyproject.toml)"
           tag_version="${GITHUB_REF_NAME#v}"
           test "$chart_version" = "$tag_version"
           test "$app_version" = "$tag_version"
-          echo "KUBIT_VERSION=$tag_version" >> "$GITHUB_ENV"
+          echo "FYRVAKT_VERSION=$tag_version" >> "$GITHUB_ENV"
 
       - name: Validate and package chart
         run: |
-          helm lint charts/kubit
-          helm lint charts/kubit -f charts/kubit/examples/values-observability.yaml
-          helm lint charts/kubit -f charts/kubit/examples/values-cnpg.yaml
-          helm package charts/kubit --destination dist
+          helm lint charts/fyrvakt
+          helm lint charts/fyrvakt -f charts/fyrvakt/examples/values-observability.yaml
+          helm lint charts/fyrvakt -f charts/fyrvakt/examples/values-cnpg.yaml
+          helm package charts/fyrvakt --destination dist
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -71,19 +71,19 @@ jobs:
           provenance: mode=max
           sbom: true
           build-args: |
-            KUBIT_COMMIT=${{ github.sha }}
-            KUBIT_VERSION=${{ env.KUBIT_VERSION }}
+            FYRVAKT_COMMIT=${{ github.sha }}
+            FYRVAKT_VERSION=${{ env.FYRVAKT_VERSION }}
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          name: Kubit ${{ github.ref_name }}
+          name: Fyrvakt ${{ github.ref_name }}
           body: |
-            Kubit release with a validated container image and packaged Helm chart.
+            Fyrvakt release with a validated container image and packaged Helm chart.
 
-            Container image: `ghcr.io/${{ github.repository }}:${{ env.KUBIT_VERSION }}`
+            Container image: `ghcr.io/${{ github.repository }}:${{ env.FYRVAKT_VERSION }}`
             Image digest: `${{ steps.image.outputs.digest }}`
 
-            See `charts/kubit/README.md` and `charts/kubit/values.yaml` for installation and configuration.
-          files: dist/kubit-*.tgz
+            See `charts/fyrvakt/README.md` and `charts/fyrvakt/values.yaml` for installation and configuration.
+          files: dist/fyrvakt-*.tgz
           generate_release_notes: true

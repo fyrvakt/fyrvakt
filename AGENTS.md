@@ -1,26 +1,29 @@
-# Kubit development continuity
+# Fyrvakt development continuity
 
 Before making changes in this repository:
 
 1. Read `README.md`.
 2. Read `docs/DEVELOPMENT_STATUS.md` completely.
 3. Check this working tree and the deployment repositories at
-   `../../kubit`, `../../ics-docker/kubit`, and `../../argocd`; do not overwrite
+   `../../fyrvakt`, `../../ics-docker/fyrvakt`, and `../../argocd`; do not overwrite
    unrelated or uncommitted work.
 
 Use `git commit -s` for every new commit in this repository to add the
 required DCO `Signed-off-by` trailer. Use lowercase `-s`.
 
+Use English throughout the repository, including identifiers, code comments,
+docstrings, documentation, tests, configuration, and user-facing text.
+
 Repository boundaries:
 
-- This GitHub repository is the single source of truth for Kubit application
+- This GitHub repository is the single source of truth for Fyrvakt application
   development. It owns source, tests, the Dockerfile, release automation, the
   Helm chart, generic Kustomize resources, and development status.
-- `../../kubit` owns only the private ESS sandbox deployment overlay and must
+- `../../fyrvakt` owns only the private ESS sandbox deployment overlay and must
   consume an immutable release from this repository.
 - `../../argocd` owns environment-specific Argo CD Applications and private
   cluster integration.
-- `../../ics-docker/kubit` is legacy for new releases; do not duplicate source
+- `../../ics-docker/fyrvakt` is legacy for new releases; do not duplicate source
   or new image-publishing logic there.
 
 Product invariants:

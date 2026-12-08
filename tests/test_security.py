@@ -2,8 +2,8 @@ import json
 import unittest
 from datetime import datetime, timezone
 
-from kubit.models import Component
-from kubit.security import (
+from fyrvakt.models import Component
+from fyrvakt.security import (
     MAX_FINDINGS_PER_REPORT,
     MIN_HIGH_FINDINGS_PER_REPORT,
     MAX_SBOM_COMPONENTS_PER_REPORT,

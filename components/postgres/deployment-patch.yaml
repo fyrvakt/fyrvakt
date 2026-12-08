@@ -1,24 +1,24 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kubit
+  name: fyrvakt
 spec:
   template:
     spec:
       containers:
-        - name: kubit
+        - name: fyrvakt
           env:
             - name: DATABASE_URL
-              value: postgresql://kubit@kubit-db-rw:5432/kubit
+              value: postgresql://fyrvakt@fyrvakt-db-rw:5432/fyrvakt
             - name: PGPASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: kubit-db-app
+                  name: fyrvakt-db-app
                   key: password
-            - name: KUBIT_BOOTSTRAP_ADMIN_USERNAME
+            - name: FYRVAKT_BOOTSTRAP_ADMIN_USERNAME
               value: admin
-            - name: KUBIT_BOOTSTRAP_ADMIN_PASSWORD_FILE
-              value: /var/run/secrets/kubit-db/bootstrap-admin-password
+            - name: FYRVAKT_BOOTSTRAP_ADMIN_PASSWORD_FILE
+              value: /var/run/secrets/fyrvakt-db/bootstrap-admin-password
             - name: AUTH_SESSION_HOURS
               value: "12"
             - name: AUTH_SECURE_COOKIES
@@ -27,9 +27,9 @@ spec:
               value: "30"
           volumeMounts:
             - name: database-credentials
-              mountPath: /var/run/secrets/kubit-db
+              mountPath: /var/run/secrets/fyrvakt-db
               readOnly: true
       volumes:
         - name: database-credentials
           secret:
-            secretName: kubit-auth-bootstrap # pragma: allowlist secret -- Kubernetes Secret reference
+            secretName: fyrvakt-auth-bootstrap # pragma: allowlist secret -- Kubernetes Secret reference

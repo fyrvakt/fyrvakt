@@ -1,18 +1,18 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: kubit-db
+  name: fyrvakt-db
   labels:
-    app.kubernetes.io/name: kubit-db
-    app.kubernetes.io/part-of: kubit
+    app.kubernetes.io/name: fyrvakt-db
+    app.kubernetes.io/part-of: fyrvakt
 spec:
   instances: 1
   bootstrap:
     initdb:
-      database: kubit
-      owner: kubit
+      database: fyrvakt
+      owner: fyrvakt
       secret:
-        name: kubit-db-app
+        name: fyrvakt-db-app
   storage:
     size: 5Gi
   resources:

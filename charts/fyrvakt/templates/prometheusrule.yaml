@@ -1,0 +1,56 @@
+{{- if .Values.prometheusRule.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "fyrvakt.fullname" . }}
+  labels:
+    {{- include "fyrvakt.labels" . | nindent 4 }}
+    {{- with .Values.prometheusRule.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    - name: fyrvakt.compatibility
+      rules:
+        - alert: FyrvaktCompatibilityScanFailed
+          expr: fyrvakt_last_scan_success == 0
+          for: {{ .Values.prometheusRule.scanFailedFor }}
+          labels:
+            severity: warning
+          annotations:
+            summary: Fyrvakt cannot evaluate cluster compatibility
+            description: Fyrvakt scans have been failing.
+        - alert: FyrvaktCompatibilityScanStale
+          expr: absent(fyrvakt_last_scan_timestamp_seconds) or (time() - fyrvakt_last_scan_timestamp_seconds > {{ .Values.prometheusRule.scanStaleAfterSeconds }})
+          for: {{ .Values.prometheusRule.scanStaleFor }}
+          labels:
+            severity: warning
+          annotations:
+            summary: Fyrvakt compatibility data is stale
+            description: No Fyrvakt scan has completed within the configured threshold.
+        - alert: FyrvaktIncompatibleComponent
+          expr: fyrvakt_compatibility_results{status="incompatible"} > 0
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: An incompatible cluster component was detected
+            description: Fyrvakt found at least one compatibility rule violation.
+        - alert: FyrvaktUnsupportedComponent
+          expr: fyrvakt_compatibility_results{status="unsupported"} > 0
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: An unsupported cluster component was detected
+            description: Fyrvakt found a component outside its official support window or matrix.
+        - alert: FyrvaktEvidenceProviderDegraded
+          expr: fyrvakt_evidence_provider_info{status=~"stale|unavailable"} == 1
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: Fyrvakt compatibility evidence is degraded
+            description: An evidence provider is stale or unavailable.
+{{- end }}
+

@@ -1,14 +1,14 @@
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: kubit
+  name: fyrvakt
   labels:
-    app.kubernetes.io/name: kubit
+    app.kubernetes.io/name: fyrvakt
     release: prometheus
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: kubit
+      app.kubernetes.io/name: fyrvakt
   endpoints:
     - port: http
       path: /metrics

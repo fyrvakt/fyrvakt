@@ -1,0 +1,16 @@
+config:
+  clusterName: production
+
+database:
+  bootstrapAdmin:
+    username: admin
+    existingSecret: fyrvakt-bootstrap-admin
+
+postgresql:
+  enabled: true
+  instances: 3
+  existingAppSecret: fyrvakt-db-app
+  storage:
+    size: 20Gi
+    storageClass: standard
+

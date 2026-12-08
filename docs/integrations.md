@@ -1,19 +1,19 @@
 # Data sources, integrations, and RBAC
 
-Kubit combines cluster inventory with official upstream compatibility evidence.
+Fyrvakt combines cluster inventory with official upstream compatibility evidence.
 It does not infer support from the presence of a component, and it does not use
 Prometheus or Trivy as compatibility authorities.
 
 ## Information flow
 
-| Capability | Producer or source | How Kubit receives it | Required setup |
+| Capability | Producer or source | How Fyrvakt receives it | Required setup |
 | --- | --- | --- | --- |
-| Kubernetes and workload inventory | Kubernetes API | ServiceAccount HTTPS requests to cluster-wide list endpoints | Kubit ClusterRole and ServiceAccount |
+| Kubernetes and workload inventory | Kubernetes API | ServiceAccount HTTPS requests to cluster-wide list endpoints | Fyrvakt ClusterRole and ServiceAccount |
 | Argo CD application grouping | Argo CD `Application` CRs | Optional Kubernetes API list of `argoproj.io` applications | Argo CD CRDs plus `integrations.argocd.enabled=true` |
 | Vulnerabilities, configuration audits, exposed secrets, and SBOMs | Trivy Operator | Optional Kubernetes API lists of `aquasecurity.github.io/v1alpha1` report CRs | Trivy Operator plus `integrations.trivyOperator.enabled=true` |
-| Compatibility rules and support matrices | Official upstream HTTPS documentation and release metadata | Kubit providers fetch, checksum, and cache the evidence | Outbound HTTPS and writable evidence cache |
-| Metrics | Kubit `/metrics` | Prometheus scrapes Kubit; Kubit never queries Prometheus | Prometheus Operator and `serviceMonitor.enabled=true`, or another scraper |
-| Grafana dashboard | Kubit dashboard ConfigMap | Grafana sidecar discovers the ConfigMap | `grafanaDashboard.enabled=true` and compatible sidecar labels |
+| Compatibility rules and support matrices | Official upstream HTTPS documentation and release metadata | Fyrvakt providers fetch, checksum, and cache the evidence | Outbound HTTPS and writable evidence cache |
+| Metrics | Fyrvakt `/metrics` | Prometheus scrapes Fyrvakt; Fyrvakt never queries Prometheus | Prometheus Operator and `serviceMonitor.enabled=true`, or another scraper |
+| Grafana dashboard | Fyrvakt dashboard ConfigMap | Grafana sidecar discovers the ConfigMap | `grafanaDashboard.enabled=true` and compatible sidecar labels |
 | Users, sessions, proposals, and scan history | PostgreSQL | Optional direct PostgreSQL connection | Existing PostgreSQL Secret or CloudNativePG settings |
 
 Official project locations:
@@ -24,13 +24,13 @@ Official project locations:
 - `kube-prometheus-stack` OCI chart: `oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack`
 - Prometheus Operator: <https://github.com/prometheus-operator/prometheus-operator>
 
-Kubit exposes every fetched compatibility provider's URL, freshness, and
+Fyrvakt exposes every fetched compatibility provider's URL, freshness, and
 checksum in `/api/v1/report`, `/metrics`, and the **Sources of Truth** dashboard
 view. Trivy's report payload also identifies the scanner name and version.
 
 ## Configuring optional readers
 
-Helm values control whether Kubit queries the optional APIs and whether their
+Helm values control whether Fyrvakt queries the optional APIs and whether their
 RBAC rules are rendered:
 
 ```yaml
@@ -48,9 +48,9 @@ not acceptable. Raw Kustomize installations use the corresponding
 default; a least-privilege environment that disables an integration should also
 remove its API group rule from the ClusterRole in its overlay.
 
-## Exact Kubit RBAC
+## Exact Fyrvakt RBAC
 
-Kubit does not create, update, patch, or delete discovered cluster resources.
+Fyrvakt does not create, update, patch, or delete discovered cluster resources.
 Its generated ClusterRole grants:
 
 | API group | Resource | Verb | Purpose |
@@ -64,12 +64,12 @@ Its generated ClusterRole grants:
 | `aquasecurity.github.io` | four report kinds | `list`; `get` for selected SBOMs | optional Trivy security data and bounded package browsing |
 
 The optional PostgreSQL connection uses a Kubernetes Secret but the Pod reads
-that Secret through a mounted volume or environment reference; the Kubit
+that Secret through a mounted volume or environment reference; the Fyrvakt
 ServiceAccount does not receive Secret API permissions.
 
 ## Installing information producers
 
-Kubit deliberately does not install third-party operators. Review and pin their
+Fyrvakt deliberately does not install third-party operators. Review and pin their
 versions independently before production use. Typical upstream installation
 commands are:
 
@@ -84,7 +84,7 @@ helm upgrade --install kube-prometheus-stack \
   --namespace monitoring --create-namespace
 ```
 
-To make Prometheus select Kubit's `ServiceMonitor`, set labels that match the
+To make Prometheus select Fyrvakt's `ServiceMonitor`, set labels that match the
 target Prometheus selector. A common kube-prometheus-stack installation uses:
 
 ```yaml
