@@ -65,6 +65,7 @@ Unreleased: the PostgreSQL driver is pg8000 (BSD-3-Clause) instead of psycopg
 (LGPL-3.0-only), so every runtime dependency is on the CNCF allowed
 third-party license list. Database URLs accept only the `sslmode` and
 `sslrootcert` query parameters; anything else fails at startup.
+The package metadata declares the `Apache-2.0` license expression.
 
 ## Validation baseline
 
