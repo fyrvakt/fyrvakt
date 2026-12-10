@@ -1,6 +1,6 @@
 # Fyrvakt development status
 
-Last updated: 2026-12-07
+Last updated: 2026-12-10
 
 This document is the handoff point for Fyrvakt application development. The
 public GitHub repository is the single source of truth for source, tests,
@@ -135,4 +135,5 @@ snapshot generations while keeping the current runtime behavior. Then build
 candidate revisions with semantic-regression tests and introduce the
 `FeedReader` boundary and shadow comparison before controlled cutover.
 Administrator proposal decisions and new Cilium or Kasten providers remain
-follow-up work.
+follow-up work. Keep [`ROADMAP.md`](../ROADMAP.md) in sync when these
+priorities change.

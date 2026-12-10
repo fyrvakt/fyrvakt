@@ -52,6 +52,7 @@ shows the same relationships, ownership boundaries, and optional data paths.
 Fyrvakt is currently an early-stage project. The source version is `1.6.0`.
 Production use requires an explicit review of high availability, database
 recovery, provider coverage, resource sizing, and cluster security policy.
+See the [roadmap](ROADMAP.md) for current and planned work.
 
 ## Repository layout
 
