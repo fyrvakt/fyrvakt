@@ -27,7 +27,7 @@ jobs:
       - name: Validate Grafana dashboard JSON
         run: python3 -m json.tool components/monitoring/dashboard.json >/dev/null
       - name: Set up kubectl
-        uses: azure/setup-kubectl@v4
+        uses: azure/setup-kubectl@v5
       - name: Validate Kustomize resources
         run: |
           kubectl kustomize base >/dev/null
