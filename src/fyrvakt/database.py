@@ -1,10 +1,15 @@
 import json
 import os
+import ssl
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
 
 
 UTC = timezone.utc
+POSTGRES_URL_SCHEMES = {"postgres", "postgresql"}
+SUPPORTED_URL_PARAMETERS = {"sslmode", "sslrootcert"}
+DEFAULT_POSTGRES_PORT = 5432
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS fyrvakt_schema_migrations (
@@ -83,6 +88,51 @@ def configured_database_url() -> str:
     if path:
         return _read_secret(path)
     return os.getenv("DATABASE_URL", "")
+
+
+def connection_parameters(database_url: str) -> dict:
+    """Translate a PostgreSQL connection URI into pg8000 connect() arguments.
+
+    Supports the user, password, host, port, and database name, plus the
+    sslmode and sslrootcert query parameters. Without a password in the URI,
+    the PGPASSWORD environment variable is used because the Helm chart and the
+    CloudNativePG component pass the password there.
+    """
+    url = urlsplit(database_url)
+    if url.scheme not in POSTGRES_URL_SCHEMES:
+        raise ValueError("database URL must start with postgresql://")
+    if not url.username:
+        raise ValueError("database URL must include a user name")
+    query = {name: values[-1] for name, values in parse_qs(url.query).items()}
+    unsupported = sorted(query.keys() - SUPPORTED_URL_PARAMETERS)
+    if unsupported:
+        raise ValueError(f"unsupported database URL parameters: {', '.join(unsupported)}")
+    return {
+        "user": unquote(url.username),
+        "password": unquote(url.password) if url.password else os.getenv("PGPASSWORD"),
+        "host": url.hostname or "localhost",
+        "port": url.port or DEFAULT_POSTGRES_PORT,
+        "database": unquote(url.path.lstrip("/")) or None,
+        "ssl_context": _ssl_context(query.get("sslmode", "prefer"), query.get("sslrootcert")),
+    }
+
+
+def _ssl_context(sslmode: str, root_certificate_file: str | None):
+    """Map a libpq sslmode to the pg8000 ssl_context argument."""
+    if root_certificate_file and sslmode != "verify-full":
+        raise ValueError("sslrootcert requires sslmode=verify-full")
+    if sslmode == "disable":
+        return False
+    if sslmode == "prefer":
+        return None  # pg8000 default: use TLS when the server offers it
+    if sslmode == "require":
+        context = ssl.create_default_context()
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+        return context
+    if sslmode == "verify-full":
+        return ssl.create_default_context(cafile=root_certificate_file)
+    raise ValueError(f"unsupported sslmode {sslmode!r}; use disable, prefer, require, or verify-full")
 
 
 class PostgresStore:
