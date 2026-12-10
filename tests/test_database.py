@@ -2,7 +2,7 @@ import ssl
 import unittest
 from unittest import mock
 
-from fyrvakt.database import connection_parameters
+from fyrvakt.database import _Connection, connection_parameters
 
 
 class ConnectionParametersTest(unittest.TestCase):
@@ -45,6 +45,22 @@ class ConnectionParametersTest(unittest.TestCase):
         for url in rejected_urls:
             with self.subTest(url=url), self.assertRaises(ValueError):
                 connection_parameters(url)
+
+
+class ConnectionTest(unittest.TestCase):
+    def test_returns_rows_as_dictionaries(self):
+        cursor = mock.Mock(description=[("id",), ("username",)])
+        cursor.fetchone.return_value = [1, "admin"]
+        cursor.fetchall.return_value = [[1, "admin"], [2, "viewer"]]
+        connection = _Connection(cursor)
+
+        self.assertEqual(connection.execute("SELECT").fetchone(), {"id": 1, "username": "admin"})
+        self.assertEqual(
+            connection.execute("SELECT").fetchall(),
+            [{"id": 1, "username": "admin"}, {"id": 2, "username": "viewer"}],
+        )
+        cursor.fetchone.return_value = None
+        self.assertIsNone(connection.execute("SELECT").fetchone())
 
 
 if __name__ == "__main__":

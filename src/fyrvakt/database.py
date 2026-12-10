@@ -1,6 +1,7 @@
 import json
 import os
 import ssl
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -135,18 +136,45 @@ def _ssl_context(sslmode: str, root_certificate_file: str | None):
     raise ValueError(f"unsupported sslmode {sslmode!r}; use disable, prefer, require, or verify-full")
 
 
+class _Connection:
+    """Executes statements on one cursor and returns rows as dictionaries."""
+
+    def __init__(self, cursor):
+        self._cursor = cursor
+
+    def execute(self, statement: str, parameters: tuple = ()) -> "_Connection":
+        self._cursor.execute(statement, parameters)
+        return self
+
+    def fetchone(self) -> dict | None:
+        row = self._cursor.fetchone()
+        return None if row is None else self._as_dict(row)
+
+    def fetchall(self) -> list[dict]:
+        return [self._as_dict(row) for row in self._cursor.fetchall()]
+
+    def _as_dict(self, row) -> dict:
+        column_names = [column[0] for column in self._cursor.description]
+        return dict(zip(column_names, row))
+
+
 class PostgresStore:
     def __init__(self, database_url: str, retention_days: int = 30):
-        self.database_url = database_url
+        self.connection_parameters = connection_parameters(database_url)
         self.retention_days = retention_days
 
+    @contextmanager
     def _connection(self):
+        """Open a connection, commit on success, and roll back on error."""
+        # Imported on first use so deployments without a database never load the driver.
+        import pg8000.dbapi
+
+        connection = pg8000.dbapi.connect(**self.connection_parameters)
         try:
-            import psycopg
-            from psycopg.rows import dict_row
-        except ImportError as error:
-            raise RuntimeError("PostgreSQL support requires psycopg") from error
-        return psycopg.connect(self.database_url, row_factory=dict_row)
+            yield _Connection(connection.cursor())
+            connection.commit()
+        finally:
+            connection.close()  # closing an uncommitted transaction rolls it back
 
     def initialize(self) -> None:
         with self._connection() as connection:
@@ -191,14 +219,13 @@ class PostgresStore:
                 "VALUES (%s, 'user.create', 'user', %s, %s::jsonb)",
                 (actor_id, str(user["id"]), json.dumps({"username": username, "role": role})),
             )
-            return dict(user)
+            return user
 
     def list_users(self) -> list[dict]:
         with self._connection() as connection:
-            rows = connection.execute(
+            return connection.execute(
                 "SELECT id, username, role, enabled, created_at, updated_at FROM fyrvakt_users ORDER BY username"
             ).fetchall()
-            return [dict(row) for row in rows]
 
     def create_source_proposal(
         self,
@@ -228,11 +255,11 @@ class PostgresStore:
                     }),
                 ),
             )
-            return dict(proposal)
+            return proposal
 
     def list_source_proposals(self) -> list[dict]:
         with self._connection() as connection:
-            rows = connection.execute(
+            return connection.execute(
                 "SELECT p.id, p.component, p.source_url, p.notes, p.state, p.validation, "
                 "p.proposed_by, proposer.username AS proposed_by_username, p.reviewed_by, "
                 "reviewer.username AS reviewed_by_username, p.created_at, p.updated_at "
@@ -241,7 +268,6 @@ class PostgresStore:
                 "LEFT JOIN fyrvakt_users reviewer ON reviewer.id = p.reviewed_by "
                 "ORDER BY p.created_at DESC"
             ).fetchall()
-            return [dict(row) for row in rows]
 
     def create_session(self, user_id: int, session_hash: str, csrf_hash: str, expires_at) -> None:
         with self._connection() as connection:
