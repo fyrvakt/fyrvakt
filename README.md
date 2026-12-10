@@ -1,5 +1,7 @@
 # Fyrvakt
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/fyrvakt/fyrvakt/badge)](https://scorecard.dev/viewer/?uri=github.com/fyrvakt/fyrvakt)
+
 **Kubernetes cluster visibility and compatibility intelligence**
 
 > Development continuity: read
