@@ -1,6 +1,6 @@
 # Fyrvakt development status
 
-Last updated: 2026-12-07
+Last updated: 2026-12-16
 
 This document is the handoff point for Fyrvakt application development. The
 public GitHub repository is the single source of truth for source, tests,
@@ -117,6 +117,7 @@ git diff --check
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-16 | Adopt `GOVERNANCE.md` with lazy consensus, majority votes, and unanimity while there are two maintainers. | The CNCF Sandbox application needs a documented decision and maintainer process. |
 | 2026-12-07 | Use English throughout the repository, including the interactive integration diagram. | Give contributors and users a consistent language across source, documentation, and interfaces. |
 | 2026-12-07 | Adopt Fyrvakt as the sole product and runtime identity and use the lighthouse mark across the application. | Keep user-facing branding, package names, deployment resources, observability contracts, and release artifacts consistent. |
 | 2026-11-30 | Require DCO sign-off on new commits using `git commit -s`. | Record each contributor's certification that they have the right to submit their contribution. |
