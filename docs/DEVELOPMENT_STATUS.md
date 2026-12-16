@@ -1,6 +1,6 @@
 # Fyrvakt development status
 
-Last updated: 2026-12-07
+Last updated: 2026-12-10
 
 This document is the handoff point for Fyrvakt application development. The
 public GitHub repository is the single source of truth for source, tests,
@@ -61,6 +61,12 @@ The automatic inventory, evidence-backed compatibility behavior, upgrade
 simulation, authentication, security views, and optional persistence remain
 functionally unchanged.
 
+Unreleased: the PostgreSQL driver is pg8000 (BSD-3-Clause) instead of psycopg
+(LGPL-3.0-only), so every runtime dependency is on the CNCF allowed
+third-party license list. Database URLs accept only the `sslmode` and
+`sslrootcert` query parameters; anything else fails at startup.
+The package metadata declares the `Apache-2.0` license expression.
+
 ## Validation baseline
 
 The `1.6.0` source passed:
@@ -117,6 +123,7 @@ git diff --check
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-10 | Use pg8000 instead of psycopg as the PostgreSQL driver. | psycopg is LGPL-3.0-only, which the CNCF third-party license allowlist does not cover; pg8000 and its dependencies are BSD-3-Clause, MIT, MIT-0, or Apache-2.0. |
 | 2026-12-07 | Use English throughout the repository, including the interactive integration diagram. | Give contributors and users a consistent language across source, documentation, and interfaces. |
 | 2026-12-07 | Adopt Fyrvakt as the sole product and runtime identity and use the lighthouse mark across the application. | Keep user-facing branding, package names, deployment resources, observability contracts, and release artifacts consistent. |
 | 2026-11-30 | Require DCO sign-off on new commits using `git commit -s`. | Record each contributor's certification that they have the right to submit their contribution. |

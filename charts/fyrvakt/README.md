@@ -65,7 +65,10 @@ database:
     existingSecret: fyrvakt-bootstrap-admin
 ```
 
-The `database-url` value must be a PostgreSQL connection URI. The bootstrap
+The `database-url` value must be a PostgreSQL connection URI with a user name,
+for example `postgresql://fyrvakt:<password>@db.example:5432/fyrvakt?sslmode=verify-full`.
+Fyrvakt accepts the `sslmode` (`disable`, `prefer`, `require`, `verify-full`)
+and `sslrootcert` query parameters and rejects any other. The bootstrap
 Secret must contain `bootstrap-admin-password` with at least 12 characters.
 Credentials should never be committed to a values file.
 
