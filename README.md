@@ -46,7 +46,7 @@ ClusterRole. Additional views appear when their producers are installed:
 
 See [`docs/integrations.md`](docs/integrations.md) for official repositories,
 installation examples, configuration switches, exact RBAC, and data direction.
-The [interactive integration architecture](.archify/architecture-fyrvakt-integration-20261106-143245/fyrvakt-integration.html)
+The [interactive integration architecture](docs/architecture/fyrvakt-integration.html)
 shows the same relationships, ownership boundaries, and optional data paths.
 
 ## Project status
