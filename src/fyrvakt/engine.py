@@ -391,10 +391,7 @@ def _matches_constraint(value: str, expression: str) -> bool:
 
 
 def _matches_constraint_group(version, group: str) -> bool:
-    hyphen = re.fullmatch(r"\s*(v?\d+(?:\.\d+){0,2})\s+-\s+(v?\d+(?:\.\d+){0,2})\s*", group)
-    if hyphen:
-        lower, upper = parse(hyphen.group(1)), parse(hyphen.group(2))
-        return bool(lower and upper and lower <= version <= upper)
+    group = re.sub(r"^(v?\d+(?:\.\d+){0,2})\s+-\s+(v?\d+(?:\.\d+){0,2})$", r">=\1 <=\2", group)
     group = re.sub(r"(>=|<=|>|<|=|~)\s+(?=v?\d)", r"\1", group)
     tokens = group.split()
     if not tokens:
@@ -410,15 +407,18 @@ def _matches_constraint_token(version, token: str) -> bool:
     target = parse(raw)
     if not target:
         return False
+    parts = raw.split(".")
     if operator == ">=":
         return version >= target
     if operator == "<=":
+        # Upstream ranges name minor releases, so "<=1.32" includes every 1.32 patch.
+        if len(parts) == 2:
+            return (version.major, version.minor) <= (target.major, target.minor)
         return version <= target
     if operator == ">":
         return version > target
     if operator == "<":
         return version < target
-    parts = raw.split(".")
     if operator == "~":
         return version.major == target.major and version.minor == target.minor and version >= target
     if len(parts) == 1:
