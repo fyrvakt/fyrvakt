@@ -70,16 +70,24 @@ def token_hash(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
+def derive_csrf_token(session_token: str) -> str:
+    """Return the CSRF token shared by every browser tab of a session."""
+    return hmac.new(session_token.encode("utf-8"), b"fyrvakt-csrf", hashlib.sha256).hexdigest()
+
+
 @dataclass(frozen=True)
 class Principal:
     id: int
     username: str
     role: str
-    csrf_token: str = ""
+    csrf_token: str
 
     def permits(self, required: str) -> bool:
         levels = {"viewer": 1, "operator": 2, "admin": 3}
         return levels.get(self.role, 0) >= levels[required]
+
+    def accepts_csrf(self, csrf_token: str) -> bool:
+        return hmac.compare_digest(csrf_token.encode("utf-8"), self.csrf_token.encode("utf-8"))
 
 
 class AuthService:
@@ -119,7 +127,7 @@ class AuthService:
         with self._attempt_lock:
             self._login_attempts.pop(normalized, None)
         session_token = secrets.token_urlsafe(32)
-        csrf_token = secrets.token_urlsafe(32)
+        csrf_token = derive_csrf_token(session_token)
         expires_at = datetime.now(UTC) + timedelta(hours=self.session_hours)
         self.store.create_session(
             user["id"], token_hash(session_token), token_hash(csrf_token), expires_at
@@ -155,8 +163,7 @@ class AuthService:
             self._global_login_attempts = global_attempts
             self._login_attempts[username] = user_attempts
 
-    # The empty optional anti-CSRF token is not a password.
-    def principal(self, session_token: str, csrf_token: str = "") -> Principal | None:  # nosec B107
+    def principal(self, session_token: str) -> Principal | None:
         if not session_token:
             return None
         session = self.store.session(token_hash(session_token))
@@ -166,18 +173,8 @@ class AuthService:
             session["user_id"],
             session["username"],
             session["role"],
-            csrf_token if csrf_token and hmac.compare_digest(token_hash(csrf_token), session["csrf_hash"]) else "",
+            derive_csrf_token(session_token),
         )
-
-    def issue_csrf(self, session_token: str) -> Principal | None:
-        if not session_token:
-            return None
-        session = self.store.session(token_hash(session_token))
-        if not session:
-            return None
-        csrf_token = secrets.token_urlsafe(32)
-        self.store.update_session_csrf(token_hash(session_token), token_hash(csrf_token))
-        return Principal(session["user_id"], session["username"], session["role"], csrf_token)
 
     def logout(self, session_token: str) -> None:
         if session_token:

@@ -1,6 +1,6 @@
 # Fyrvakt development status
 
-Last updated: 2026-12-16
+Last updated: 2026-12-23
 
 This document is the handoff point for Fyrvakt application development. The
 public GitHub repository is the single source of truth for source, tests,
@@ -109,6 +109,9 @@ git diff --check
   API-field, and database-object names. Existing pre-1.6 deployments need an
   explicit migration plan before rollout; the application does not infer or
   silently reuse legacy identities.
+- CSRF tokens are derived from the session token, so `fyrvakt_sessions.csrf_hash`
+  is written but no longer read. Drop the column with the first versioned schema
+  migration; until then it keeps a rollback to `1.6.0` working.
 - Source proposals remain non-operational candidates until administrator
   decisions and a source-specific parser gate are implemented. A stored URL
   alone can never create a compatibility result.
