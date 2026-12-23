@@ -125,7 +125,9 @@ no sandbox name or cluster-specific interval is embedded in this project. See
 - `GET /api/v1/security/sbom-packages`: bounded, searchable pages from a live SBOM report
 - `GET /api/v1/upgrade-readiness?kubernetes=v1.38.0`: upgrade simulation
 - `POST /api/v1/auth/login` and `POST /api/v1/auth/logout`: optional local auth
+- `GET /api/v1/auth/me`: current user and the CSRF token required by authenticated `POST` requests
 - `GET|POST /api/v1/admin/users`: administrator-only user management
+- `POST /api/v1/source-validations`: check an evidence URL before proposing it
 - `GET|POST /api/v1/source-proposals`: evidence-source proposals
 
 ## Compatibility evidence
