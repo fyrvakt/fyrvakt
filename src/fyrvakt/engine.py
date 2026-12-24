@@ -104,11 +104,19 @@ class Engine:
                 "unknown",
                 rule.get("missing_entry_reason", "No source-backed requirement covers this component version."),
             )
-        covered = any(
+        matches = [
             _matches_constraint(dependency.version, constraint)
             for constraint in entry["dependency_constraints"]
-        )
-        if not covered:
+        ]
+        if not any(matches):
+            if None in matches:
+                return self._result(
+                    rule,
+                    subject,
+                    dependency,
+                    "unknown",
+                    "The dependency version or the documented constraint could not be parsed.",
+                )
             return self._result(
                 rule,
                 subject,
@@ -383,11 +391,19 @@ def _iso_date(value: str) -> date | None:
         return None
 
 
-def _matches_constraint(value: str, expression: str) -> bool:
+def _matches_constraint(value: str, expression: str) -> bool | None:
+    """Return None instead of False when the version or constraint cannot be read."""
     version = parse(value)
     if not version or not isinstance(expression, str):
-        return False
-    return any(_matches_constraint_group(version, group.strip()) for group in expression.split("||"))
+        return None
+    readable = True
+    for group in expression.replace(",", " ").split("||"):
+        try:
+            if _matches_constraint_group(version, group.strip()):
+                return True
+        except ValueError:
+            readable = False
+    return False if readable else None
 
 
 def _matches_constraint_group(version, group: str) -> bool:
@@ -398,14 +414,15 @@ def _matches_constraint_group(version, group: str) -> bool:
     group = re.sub(r"(>=|<=|>|<|=|~)\s+(?=v?\d)", r"\1", group)
     tokens = group.split()
     if not tokens:
-        return False
-    return all(_matches_constraint_token(version, token) for token in tokens)
+        raise ValueError("empty version constraint")
+    # The list reads every token, so an unreadable one is never skipped.
+    return all([_matches_constraint_token(version, token) for token in tokens])
 
 
 def _matches_constraint_token(version, token: str) -> bool:
-    match = re.fullmatch(r"(>=|<=|>|<|=|~)?v?(\d+(?:\.\d+){0,2})(?:[-+][0-9A-Za-z.-]+)?", token)
+    match = re.fullmatch(r"(>=|<=|>|<|=|~)?v?(\d+(?:\.\d+){1,2})(?:[-+][0-9A-Za-z.-]+)?", token)
     if not match:
-        return False
+        raise ValueError(f"unreadable version constraint: {token}")
     operator, raw = match.group(1) or "", match.group(2)
     target = parse(raw)
     if not target:

@@ -373,6 +373,35 @@ class EngineTest(unittest.TestCase):
         )[0]
         self.assertEqual(unsupported.status, "unsupported")
 
+    def test_unreadable_constraint_or_version_is_unknown_instead_of_incompatible(self):
+        cases = (
+            (">=1.19.0, <2.0.0", "v1.34.2", "supported"),
+            (">=1.19.0,<1.30.0", "v1.34.2", "incompatible"),
+            (">=1.19.0, <1.30.0 || >=1.34.0", "v1.34.2", "supported"),
+            ("^1.19.0", "v1.34.2", "unknown"),
+            (">=1.19.0, !=1.34.2", "v1.34.2", "unknown"),
+            (">=1.19.0, <2", "v1.34.2", "unknown"),
+            ("<1.30.0 || ^1.34.0", "v1.34.2", "unknown"),
+            (">=1.34.0 || ^1.19.0", "v1.34.2", "supported"),
+            ("", "v1.34.2", "unknown"),
+            (">=1.19.0", "unknown", "unknown"),
+        )
+        for constraint, kubernetes, expected in cases:
+            with self.subTest(constraint=constraint, kubernetes=kubernetes):
+                rule = {
+                    "id": "metallb",
+                    "type": "constraint_matrix",
+                    "subject": "metallb",
+                    "dependency": "kubernetes",
+                    "evidence": "https://example.test/metallb",
+                    "outside_status": "incompatible",
+                    "entries": [{"subject_exact": "0.15.2", "dependency_constraints": [constraint]}],
+                }
+                result = Engine({"schema_version": 1, "rules": [rule]}).evaluate(
+                    [Component("kubernetes", kubernetes, "api"), Component("metallb", "v0.15.2", "application")]
+                )[0]
+                self.assertEqual(result.status, expected)
+
     def test_constraint_matrix_matches_four_part_application_version_exactly(self):
         rule = {
             "id": "datahub-chart",
