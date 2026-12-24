@@ -291,6 +291,55 @@ class CollectorTest(unittest.TestCase):
         self.assertTrue(observed["ready"])
         self.assertEqual(observed["image_id"], "example@sha256:abc")
 
+    def test_cilium_envoy_and_node_init_are_not_reported_as_cilium(self):
+        images = {
+            "cilium": "quay.io/cilium/cilium:v1.18.4",
+            "cilium-envoy": "quay.io/cilium/cilium-envoy:v1.34.10-1762597008",
+            "cilium-node-init": "quay.io/cilium/startup-script:1755531540-60ee83e",
+        }
+
+        class CiliumAPI(FakeAPI):
+            def get(self, path):
+                if path == "/api/v1/pods":
+                    return {
+                        "items": [
+                            {
+                                "metadata": {"name": f"{name}-x7k2p", "namespace": "kube-system"},
+                                "spec": {"nodeName": "worker-1", "containers": [{"image": image}]},
+                            }
+                            for name, image in images.items()
+                        ]
+                    }
+                if path == "/apis/apps/v1/daemonsets":
+                    return {
+                        "items": [
+                            {
+                                "metadata": {
+                                    "name": name,
+                                    "namespace": "kube-system",
+                                    "labels": {"app.kubernetes.io/name": name},
+                                },
+                                "spec": {"template": {"spec": {"containers": [{"image": image}]}}},
+                            }
+                            for name, image in images.items()
+                        ]
+                    }
+                return super().get(path)
+
+        found = [
+            (item.name, item.version, item.instance)
+            for item in Collector(CiliumAPI()).collect()
+            if item.name.startswith("cilium")
+        ]
+        self.assertEqual(
+            found,
+            [
+                ("cilium", "v1.18.4", "worker-1"),
+                ("cilium-envoy", "v1.34.10-1762597008", "kube-system"),
+                ("cilium-node-init", "1755531540-60ee83e", "kube-system"),
+            ],
+        )
+
     def test_application_version_modes_distinguish_composite_from_skew(self):
         def member(name, version):
             return Component(

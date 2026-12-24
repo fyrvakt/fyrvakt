@@ -101,11 +101,16 @@ class Collector:
         "kube-proxy-": "kube-proxy",
         "etcd-": "etcd",
         "kube-flannel-": "flannel",
+        # Separate products with their own versions; collected as DaemonSets.
+        "cilium-envoy-": None,
+        "cilium-node-init-": None,
         "cilium-": "cilium",
     }
     NODE_AGENT_WORKLOADS = {
         "kube-proxy": "kube-proxy",
         "kube-flannel": "flannel",
+        "cilium-envoy": None,
+        "cilium-node-init": None,
         "cilium": "cilium",
     }
 
