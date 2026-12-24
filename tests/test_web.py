@@ -1,5 +1,7 @@
 import json
 import re
+import shutil
+import subprocess
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -16,8 +18,57 @@ from fyrvakt.app import (
 from fyrvakt.models import Component
 from fyrvakt.source_validation import SourceValidationError
 
+# Runs the shipped app.js against a stub DOM and prints what the user would see.
+RENDER_REPORT = r"""
+const fs = require("fs");
+const vm = require("vm");
+const [script, report] = process.argv.slice(1);
+const makeElement = () => ({
+  value: "", style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+  elements: new Proxy({}, { get: makeElement }),
+  addEventListener() {}, setAttribute() {}, querySelector: makeElement
+});
+const elements = {};
+const byId = (id) => elements[id] ??= makeElement();
+byId("inventory-status").value = "all";
+const json = (body) => Promise.resolve({ ok: true, status: 200, json: async () => body });
+vm.runInNewContext(fs.readFileSync(script, "utf8"), {
+  document: {
+    documentElement: makeElement(), getElementById: byId,
+    querySelector: makeElement, querySelectorAll: () => []
+  },
+  localStorage: { getItem: () => null, setItem() {} },
+  history: { replaceState() {} }, location: { hash: "" },
+  fetch: (url) => json(url === "/api/v1/report" ? JSON.parse(report) : {}),
+  URL, setTimeout: () => 0, clearTimeout() {}
+});
+setImmediate(() => console.log(JSON.stringify({
+  supported: byId("supported-count").textContent,
+  unknown: byId("unknown-count").textContent,
+  inventory: byId("inventory-body").innerHTML
+})));
+"""
+
 
 class WebInterfaceTest(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "node is required to run app.js")
+    def test_dashboard_never_shows_support_the_server_did_not_report(self):
+        kubernetes = {"name": "kubernetes", "version": "v1.19.0", "instance": "cluster", "source": "api"}
+        result = {
+            "component": "kubernetes", "version": "v1.19.0", "instance": "cluster",
+            "dependency": "example", "dependency_version": "1.0.0", "status": "supported",
+        }
+        for results, supported, unknown in (([], "00", "01"), ([result], "01", "00")):
+            with self.subTest(results=results):
+                report = {"ready": True, "components": [kubernetes], "results": results}
+                output = subprocess.run(
+                    ["node", "-e", RENDER_REPORT, str(WEB_ROOT / "app.js"), json.dumps(report)],
+                    capture_output=True, text=True, check=True, timeout=30,
+                ).stdout
+                page = json.loads(output)
+                self.assertEqual((page["supported"], page["unknown"]), (supported, unknown))
+                self.assertIn(f'inventory-row {"supported" if results else "unknown"}"', page["inventory"])
+
     def test_optional_integration_environment_flags(self):
         with patch("fyrvakt.app.os.getenv", return_value=None):
             self.assertTrue(environment_flag("EXAMPLE"))
