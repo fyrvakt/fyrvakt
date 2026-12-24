@@ -1,6 +1,6 @@
 # Fyrvakt development status
 
-Last updated: 2026-12-10
+Last updated: 2026-12-24
 
 This document is the handoff point for Fyrvakt application development. The
 public GitHub repository is the single source of truth for source, tests,
@@ -115,6 +115,9 @@ git diff --check
   API-field, and database-object names. Existing pre-1.6 deployments need an
   explicit migration plan before rollout; the application does not infer or
   silently reuse legacy identities.
+- CSRF tokens are derived from the session token, so `fyrvakt_sessions.csrf_hash`
+  is written but no longer read. Drop the column with the first versioned schema
+  migration; until then it keeps a rollback to `1.6.0` working.
 - Source proposals remain non-operational candidates until administrator
   decisions and a source-specific parser gate are implemented. A stored URL
   alone can never create a compatibility result.
@@ -123,6 +126,7 @@ git diff --check
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-16 | Adopt `GOVERNANCE.md` with lazy consensus, majority votes, and unanimity while there are two maintainers. | The CNCF Sandbox application needs a documented decision and maintainer process. |
 | 2026-12-10 | Use pg8000 instead of psycopg as the PostgreSQL driver. | psycopg is LGPL-3.0-only, which the CNCF third-party license allowlist does not cover; pg8000 and its dependencies are BSD-3-Clause, MIT, MIT-0, or Apache-2.0. |
 | 2026-12-07 | Use English throughout the repository, including the interactive integration diagram. | Give contributors and users a consistent language across source, documentation, and interfaces. |
 | 2026-12-07 | Adopt Fyrvakt as the sole product and runtime identity and use the lighthouse mark across the application. | Keep user-facing branding, package names, deployment resources, observability contracts, and release artifacts consistent. |

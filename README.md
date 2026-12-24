@@ -1,5 +1,7 @@
 # Fyrvakt
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/fyrvakt/fyrvakt/badge)](https://scorecard.dev/viewer/?uri=github.com/fyrvakt/fyrvakt)
+
 **Kubernetes cluster visibility and compatibility intelligence**
 
 > Development continuity: read
@@ -160,6 +162,7 @@ generated Kubernetes Secrets. No default credentials are included. See
 
 Contributions are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md),
 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), and [`SECURITY.md`](SECURITY.md).
+How the project is run is described in [`GOVERNANCE.md`](GOVERNANCE.md).
 Do not report vulnerabilities through public issues.
 Fyrvakt follows the
 [CNCF Code of Conduct](https://github.com/cncf/foundation/blob/main/code-of-conduct.md).

@@ -262,7 +262,7 @@ def handler(
                         state.sbom_lookup_slots.release()
                 return self._json(200, result)
             if request.path == "/api/v1/auth/me":
-                principal = auth.issue_csrf(self._session_token()) if auth else None
+                principal = self._principal()
                 if not principal:
                     return self._json(401, {"error": "authentication required"})
                 return self._json(200, {
@@ -454,19 +454,16 @@ def handler(
                 return ""
             return cookie["fyrvakt_session"].value if "fyrvakt_session" in cookie else ""
 
-        def _principal(self, csrf: bool = False):
-            if not auth:
-                return None
-            csrf_token = self.headers.get("X-CSRF-Token", "") if csrf else ""
-            principal = auth.principal(self._session_token(), csrf_token)
-            if csrf and principal and not principal.csrf_token:
-                return None
-            return principal
+        def _principal(self):
+            return auth.principal(self._session_token()) if auth else None
 
         def _authorize(self, role: str, csrf: bool = False):
-            principal = self._principal(csrf)
+            principal = self._principal()
             if not principal:
                 self._json(401, {"error": "authentication required"})
+                return None
+            if csrf and not principal.accepts_csrf(self.headers.get("X-CSRF-Token", "")):
+                self._json(403, {"error": "invalid or missing CSRF token"})
                 return None
             if not principal.permits(role):
                 self._json(403, {"error": f"{role} role required"})

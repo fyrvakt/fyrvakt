@@ -45,9 +45,6 @@ class FakeStore:
     def delete_session(self, session_hash):
         self.sessions.pop(session_hash, None)
 
-    def update_session_csrf(self, session_hash, csrf_hash):
-        self.sessions[session_hash]["csrf_hash"] = csrf_hash
-
     def audit(self, actor_id, action, target_type, target_id, details):
         self.events.append((actor_id, action, target_type, target_id, details))
 
@@ -78,14 +75,16 @@ class AuthenticationTest(unittest.TestCase):
         self.assertTrue(principal.permits("viewer"))
         self.assertFalse(principal.permits("admin"))
 
-        restored = service.principal(session_token, principal.csrf_token)
-        self.assertEqual(restored, principal)
-        self.assertEqual(service.principal(session_token, "wrong").csrf_token, "")
         self.assertIn(token_hash(session_token), store.sessions)
-        rotated = service.issue_csrf(session_token)
-        self.assertTrue(rotated.csrf_token)
-        self.assertEqual(service.principal(session_token, principal.csrf_token).csrf_token, "")
-        self.assertEqual(service.principal(session_token, rotated.csrf_token), rotated)
+        self.assertEqual(service.principal(session_token), principal)
+        self.assertTrue(principal.accepts_csrf(principal.csrf_token))
+        for rejected in ("", "wrong", "wr\u00f6ng"):
+            with self.subTest(csrf_token=rejected):
+                self.assertFalse(principal.accepts_csrf(rejected))
+
+        other_session_token, other = service.login("operator", "correct horse battery staple")
+        self.assertNotEqual(other_session_token, session_token)
+        self.assertFalse(principal.accepts_csrf(other.csrf_token))
 
         service.logout(session_token)
         self.assertIsNone(service.principal(session_token))

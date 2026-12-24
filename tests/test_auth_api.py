@@ -43,9 +43,6 @@ class MemoryStore:
     def delete_session(self, session_hash):
         self.sessions.pop(session_hash, None)
 
-    def update_session_csrf(self, session_hash, csrf_hash):
-        self.sessions[session_hash]["csrf_hash"] = csrf_hash
-
     def audit(self, *args):
         pass
 
@@ -154,14 +151,18 @@ class AuthenticationAPITest(unittest.TestCase):
 
         status, current, _ = self.request("GET", "/api/v1/auth/me", headers={"Cookie": cookie})
         self.assertEqual((status, current["role"]), (200, "admin"))
-        csrf = current["csrf_token"]
+        self.assertEqual(current["csrf_token"], csrf)
+        status, second_tab, _ = self.request("GET", "/api/v1/auth/me", headers={"Cookie": cookie})
+        self.assertEqual((status, second_tab["csrf_token"]), (200, csrf))
 
-        status, _, _ = self.request(
+        status, rejected, _ = self.request(
             "POST",
             "/api/v1/admin/users",
             {"username": "reader", "password": "reader password value", "role": "viewer"},  # pragma: allowlist secret
             {"Cookie": cookie},
         )
+        self.assertEqual((status, rejected["error"]), (403, "invalid or missing CSRF token"))
+        status, _, _ = self.request("POST", "/api/v1/auth/logout", {}, {"X-CSRF-Token": csrf})
         self.assertEqual(status, 401)
 
         auth_headers = {"Cookie": cookie, "X-CSRF-Token": csrf}
