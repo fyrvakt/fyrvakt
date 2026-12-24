@@ -3,6 +3,7 @@ import logging
 import os
 import threading
 import time
+from http.client import HTTPException
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -254,7 +255,7 @@ def handler(
                     )
                 except ValueError as error:
                     return self._json(400, {"error": str(error)})
-                except RuntimeError:
+                except (RuntimeError, OSError, HTTPException):
                     LOG.exception("unable to read SBOM report %s/%s", namespace, report_name)
                     return self._json(502, {"error": "unable to read the SBOM report from Kubernetes"})
                 finally:
