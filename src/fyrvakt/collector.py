@@ -27,6 +27,8 @@ class KubernetesAPIError(RuntimeError):
 class KubernetesAPI:
     def __init__(self, base_url: str | None = None, token_path: str = TOKEN_PATH):
         host = os.getenv("KUBERNETES_SERVICE_HOST", "kubernetes.default.svc")
+        if ":" in host and not host.startswith("["):
+            host = f"[{host}]"
         port = os.getenv("KUBERNETES_SERVICE_PORT_HTTPS", "443")
         self.base_url = base_url or f"https://{host}:{port}"
         parsed = urlsplit(self.base_url)
