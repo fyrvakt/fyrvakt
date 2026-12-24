@@ -33,6 +33,9 @@ jobs:
           kubectl kustomize base >/dev/null
           kubectl kustomize tests/manifests/monitoring >/dev/null
           kubectl kustomize tests/manifests/postgres >/dev/null
+          # The ReadWriteOnce cache volume cannot attach to the old and new Pod at once.
+          strategy="$(kubectl kustomize base | yq 'select(.kind == "Deployment").spec.strategy.type')"
+          test "$strategy" = "Recreate"
       - name: Set up Helm
         uses: azure/setup-helm@v5
       - name: Validate Helm chart
