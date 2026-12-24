@@ -199,6 +199,7 @@ class PostgresStore:
                 "INSERT INTO fyrvakt_sessions(token_hash, user_id, csrf_hash, expires_at) VALUES (%s, %s, %s, %s)",
                 (session_hash, user_id, csrf_hash, expires_at),
             )
+            connection.execute("DELETE FROM fyrvakt_sessions WHERE expires_at <= now()")
 
     def session(self, session_hash: str):
         with self._connection() as connection:
