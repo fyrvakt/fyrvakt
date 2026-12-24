@@ -95,8 +95,9 @@ git diff --check
 - A packaged bootstrap feed cannot remain green indefinitely. Expired local or
   bootstrap evidence must expose `stale` and stop creating new supported claims
   even when it is the only available revision.
-- Direct Kubernetes compatibility coverage is still missing for Cilium and
-  Kasten. Components without verified official evidence must remain unknown.
+- Direct Kubernetes compatibility coverage is still missing for Cilium, Kasten,
+  and container runtimes other than containerd. Components without verified
+  official evidence must remain unknown.
 - Elasticsearch compatibility must not be inferred unless ECK ownership and an
   applicable official relationship are established.
 - An on-demand SBOM request still decodes one selected Kubernetes object because

@@ -236,6 +236,19 @@ class CollectorTest(unittest.TestCase):
         datahub_gms = next(item for item in components if item.name == "datahub-gms")
         self.assertEqual(datahub_gms.metadata["application_id"], "argocd:datahub")
 
+    def test_names_the_container_runtime_after_its_uri_scheme(self):
+        def runtime(value):
+            info = {"containerRuntimeVersion": value} if value else {}
+            components = Collector(FakeAPI())._nodes(
+                [{"metadata": {"name": "worker-1"}, "status": {"nodeInfo": info}}]
+            )
+            return [(item.name, item.version) for item in components if item.name != "kubelet"]
+
+        self.assertEqual(runtime("containerd://2.1.4"), [("containerd", "2.1.4")])
+        self.assertEqual(runtime("cri-o://1.34.1"), [("cri-o", "1.34.1")])
+        self.assertEqual(runtime("docker://28.5.1"), [("docker", "28.5.1")])
+        self.assertEqual(runtime(""), [("container-runtime", "unknown")])
+
     def test_keeps_node_agent_daemonset_when_no_pod_was_observed(self):
         workloads = [
             {
