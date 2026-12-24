@@ -425,7 +425,16 @@ class Collector:
 def _deduplicate(components: Iterable[Component]) -> list[Component]:
     # Operators such as Kasten and Argo CD have several workloads carrying the
     # same product version. Report one product instance per namespace/version.
-    unique = {(item.name, item.version, item.instance): item for item in components}
+    # Jobs collapse the same way because every CronJob run leaves another one.
+    # Any other workload is an instance of its own.
+    def key(item: Component) -> tuple[str, str, str, str]:
+        collapse = (
+            item.metadata.get("workload_kind") in {None, "job"}
+            or item.name in Collector.APPLICATION_DETECTORS
+        )
+        return item.name, item.version, item.instance, "" if collapse else item.source
+
+    unique = {key(item): item for item in components}
     return sorted(unique.values(), key=lambda item: (item.name, item.instance, item.version))
 
 

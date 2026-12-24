@@ -22,6 +22,9 @@ def render(
 ) -> str:
     providers = providers or []
     security = security or {}
+    # Workloads sharing a name, version and namespace get identical verdicts,
+    # and a Prometheus series may only be exported once.
+    results = list(dict.fromkeys(results))
     component_metadata = {
         (component.name, component.version, component.instance): component.metadata
         for component in components
@@ -46,6 +49,7 @@ def render(
         labels = dict(
             component=component.name,
             version=component.version,
+            source=component.source,
             component_namespace=component.metadata.get("namespace", ""),
             component_instance=component.instance,
             application=component.metadata.get("application", ""),

@@ -99,6 +99,9 @@ git diff --check
   Kasten. Components without verified official evidence must remain unknown.
 - Elasticsearch compatibility must not be inferred unless ECK ownership and an
   applicable official relationship are established.
+- Workloads of a detected product, such as Kasten or Argo CD, and Jobs are
+  reported once per namespace and version, so security coverage counts them as
+  one container. Every other workload is reported on its own.
 - An on-demand SBOM request still decodes one selected Kubernetes object because
   arrays nested inside a custom resource cannot be paginated by the Kubernetes
   API. Concurrency and response data remain bounded, but transient memory should

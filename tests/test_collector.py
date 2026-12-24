@@ -3,7 +3,10 @@ from unittest.mock import Mock
 
 from fyrvakt.applications import build_application_components
 from fyrvakt.collector import Collector, KubernetesAPI, _application_role
+from fyrvakt.engine import Engine
+from fyrvakt.metrics import render
 from fyrvakt.models import Component
+from fyrvakt.security import SecurityCollector
 
 
 class FakeAPI:
@@ -250,6 +253,50 @@ class CollectorTest(unittest.TestCase):
         components = Collector(FakeAPI())._workloads("daemonset", workloads, set())
         self.assertEqual(len(components), 1)
         self.assertEqual(components[0].name, "kube-proxy")
+
+    def test_keeps_workloads_that_share_name_version_and_namespace(self):
+        def workload(name, labels):
+            return {
+                "metadata": {"name": name, "namespace": "shop", "labels": labels},
+                "spec": {
+                    "template": {"spec": {"containers": [{"name": "main", "image": "docker.io/redis:7.4.1"}]}}
+                },
+            }
+
+        redis = {"app.kubernetes.io/name": "redis", "app.kubernetes.io/instance": "redis"}
+
+        class RedisAPI(FakeAPI):
+            def get(self, path):
+                if path == "/apis/apps/v1/deployments":
+                    return {"items": [workload("cache", redis), workload("sessions", redis)]}
+                if path == "/apis/batch/v1/jobs":
+                    backup = {"app.kubernetes.io/name": "redis-backup"}
+                    return {"items": [workload("backup-1", backup), workload("backup-2", backup)]}
+                if path.startswith("/apis/aquasecurity.github.io/"):
+                    return {"items": []}
+                return super().get(path)
+
+        api = RedisAPI()
+        components = Collector(api).collect()
+
+        self.assertEqual(
+            [item.source for item in components if item.name == "redis"],
+            ["deployment/shop/cache", "deployment/shop/sessions", "application-group/unknown"],
+        )
+        self.assertEqual(sum(item.name == "redis-backup" for item in components), 1)
+        api.list_page = lambda path, limit, continue_token="": {"items": []}
+        eligible = SecurityCollector(api).collect(
+            [item for item in components if item.name == "redis"]
+        )["summary"]["eligible_containers"]
+        self.assertEqual(eligible, 2)
+
+        results = Engine({"rules": []}).evaluate(components)
+        samples = [
+            line.rsplit(" ", 1)[0]
+            for line in render(components, results, True, 0).splitlines()
+            if not line.startswith("#")
+        ]
+        self.assertEqual(len(samples), len(set(samples)))
 
     def test_correlates_deployment_pod_image_digest_through_replicaset(self):
         replicasets = [
