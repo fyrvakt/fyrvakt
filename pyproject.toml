@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "fyrvakt"
 version = "1.6.0"
 description = "Evidence-based Kubernetes compatibility monitor"
+license = "Apache-2.0"
 requires-python = ">=3.11"
 dependencies = [
-  "psycopg[binary]>=3.2,<4",
+  "pg8000>=1.31,<2",
 ]
 
 [project.scripts]

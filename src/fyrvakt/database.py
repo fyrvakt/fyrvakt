@@ -1,10 +1,16 @@
 import json
 import os
+import ssl
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
 
 
 UTC = timezone.utc
+POSTGRES_URL_SCHEMES = {"postgres", "postgresql"}
+SUPPORTED_URL_PARAMETERS = {"sslmode", "sslrootcert"}
+DEFAULT_POSTGRES_PORT = 5432
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS fyrvakt_schema_migrations (
@@ -85,18 +91,90 @@ def configured_database_url() -> str:
     return os.getenv("DATABASE_URL", "")
 
 
+def connection_parameters(database_url: str) -> dict:
+    """Translate a PostgreSQL connection URI into pg8000 connect() arguments.
+
+    Supports the user, password, host, port, and database name, plus the
+    sslmode and sslrootcert query parameters. Without a password in the URI,
+    the PGPASSWORD environment variable is used because the Helm chart and the
+    CloudNativePG component pass the password there.
+    """
+    url = urlsplit(database_url)
+    if url.scheme not in POSTGRES_URL_SCHEMES:
+        raise ValueError("database URL must start with postgresql://")
+    if not url.username:
+        raise ValueError("database URL must include a user name")
+    query = {name: values[-1] for name, values in parse_qs(url.query).items()}
+    unsupported = sorted(query.keys() - SUPPORTED_URL_PARAMETERS)
+    if unsupported:
+        raise ValueError(f"unsupported database URL parameters: {', '.join(unsupported)}")
+    return {
+        "user": unquote(url.username),
+        "password": unquote(url.password) if url.password else os.getenv("PGPASSWORD"),
+        "host": url.hostname or "localhost",
+        "port": url.port or DEFAULT_POSTGRES_PORT,
+        "database": unquote(url.path.lstrip("/")) or None,
+        "ssl_context": _ssl_context(query.get("sslmode", "prefer"), query.get("sslrootcert")),
+    }
+
+
+def _ssl_context(sslmode: str, root_certificate_file: str | None):
+    """Map a libpq sslmode to the pg8000 ssl_context argument."""
+    if root_certificate_file and sslmode != "verify-full":
+        raise ValueError("sslrootcert requires sslmode=verify-full")
+    if sslmode == "disable":
+        return False
+    if sslmode == "prefer":
+        return None  # pg8000 default: use TLS when the server offers it
+    if sslmode == "require":
+        context = ssl.create_default_context()
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+        return context
+    if sslmode == "verify-full":
+        return ssl.create_default_context(cafile=root_certificate_file)
+    raise ValueError(f"unsupported sslmode {sslmode!r}; use disable, prefer, require, or verify-full")
+
+
+class _Connection:
+    """Executes statements on one cursor and returns rows as dictionaries."""
+
+    def __init__(self, cursor):
+        self._cursor = cursor
+
+    def execute(self, statement: str, parameters: tuple = ()) -> "_Connection":
+        self._cursor.execute(statement, parameters)
+        return self
+
+    def fetchone(self) -> dict | None:
+        row = self._cursor.fetchone()
+        return None if row is None else self._as_dict(row)
+
+    def fetchall(self) -> list[dict]:
+        return [self._as_dict(row) for row in self._cursor.fetchall()]
+
+    def _as_dict(self, row) -> dict:
+        column_names = [column[0] for column in self._cursor.description]
+        return dict(zip(column_names, row))
+
+
 class PostgresStore:
     def __init__(self, database_url: str, retention_days: int = 30):
-        self.database_url = database_url
+        self.connection_parameters = connection_parameters(database_url)
         self.retention_days = retention_days
 
+    @contextmanager
     def _connection(self):
+        """Open a connection, commit on success, and roll back on error."""
+        # Imported on first use so deployments without a database never load the driver.
+        import pg8000.dbapi
+
+        connection = pg8000.dbapi.connect(**self.connection_parameters)
         try:
-            import psycopg
-            from psycopg.rows import dict_row
-        except ImportError as error:
-            raise RuntimeError("PostgreSQL support requires psycopg") from error
-        return psycopg.connect(self.database_url, row_factory=dict_row)
+            yield _Connection(connection.cursor())
+            connection.commit()
+        finally:
+            connection.close()  # closing an uncommitted transaction rolls it back
 
     def initialize(self) -> None:
         with self._connection() as connection:
@@ -141,14 +219,13 @@ class PostgresStore:
                 "VALUES (%s, 'user.create', 'user', %s, %s::jsonb)",
                 (actor_id, str(user["id"]), json.dumps({"username": username, "role": role})),
             )
-            return dict(user)
+            return user
 
     def list_users(self) -> list[dict]:
         with self._connection() as connection:
-            rows = connection.execute(
+            return connection.execute(
                 "SELECT id, username, role, enabled, created_at, updated_at FROM fyrvakt_users ORDER BY username"
             ).fetchall()
-            return [dict(row) for row in rows]
 
     def create_source_proposal(
         self,
@@ -178,11 +255,11 @@ class PostgresStore:
                     }),
                 ),
             )
-            return dict(proposal)
+            return proposal
 
     def list_source_proposals(self) -> list[dict]:
         with self._connection() as connection:
-            rows = connection.execute(
+            return connection.execute(
                 "SELECT p.id, p.component, p.source_url, p.notes, p.state, p.validation, "
                 "p.proposed_by, proposer.username AS proposed_by_username, p.reviewed_by, "
                 "reviewer.username AS reviewed_by_username, p.created_at, p.updated_at "
@@ -191,7 +268,6 @@ class PostgresStore:
                 "LEFT JOIN fyrvakt_users reviewer ON reviewer.id = p.reviewed_by "
                 "ORDER BY p.created_at DESC"
             ).fetchall()
-            return [dict(row) for row in rows]
 
     def create_session(self, user_id: int, session_hash: str, csrf_hash: str, expires_at) -> None:
         with self._connection() as connection:
