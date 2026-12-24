@@ -97,6 +97,9 @@ git diff --check
   even when it is the only available revision.
 - Direct Kubernetes compatibility coverage is still missing for Cilium and
   Kasten. Components without verified official evidence must remain unknown.
+- Version constraints support comparison operators, `~`, hyphen ranges, commas,
+  and `||`. Other syntax, such as `^`, `!=`, wildcards, or a bare major version,
+  is not evaluated and yields `unknown`.
 - Elasticsearch compatibility must not be inferred unless ECK ownership and an
   applicable official relationship are established.
 - An on-demand SBOM request still decodes one selected Kubernetes object because
