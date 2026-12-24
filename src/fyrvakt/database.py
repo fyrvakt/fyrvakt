@@ -203,7 +203,7 @@ class PostgresStore:
     def session(self, session_hash: str):
         with self._connection() as connection:
             session = connection.execute(
-                "SELECT s.user_id, s.csrf_hash, u.username, u.role "
+                "SELECT s.user_id, u.username, u.role "
                 "FROM fyrvakt_sessions s JOIN fyrvakt_users u ON u.id = s.user_id "
                 "WHERE s.token_hash = %s AND s.expires_at > now() AND u.enabled",
                 (session_hash,),
@@ -214,13 +214,6 @@ class PostgresStore:
                     (session_hash,),
                 )
             return session
-
-    def update_session_csrf(self, session_hash: str, csrf_hash: str) -> None:
-        with self._connection() as connection:
-            connection.execute(
-                "UPDATE fyrvakt_sessions SET csrf_hash = %s, last_seen_at = now() WHERE token_hash = %s",
-                (csrf_hash, session_hash),
-            )
 
     def delete_session(self, session_hash: str) -> None:
         with self._connection() as connection:
