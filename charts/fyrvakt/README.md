@@ -69,6 +69,10 @@ The `database-url` value must be a PostgreSQL connection URI. The bootstrap
 Secret must contain `bootstrap-admin-password` with at least 12 characters.
 Credentials should never be committed to a values file.
 
+The chart rejects `database.enabled` or `postgresql.enabled` without
+`database.bootstrapAdmin.existingSecret`, because Fyrvakt cannot start on an
+empty database without it.
+
 To create a database through an already-installed CloudNativePG operator, use
 `examples/values-cnpg.yaml`. CloudNativePG, backup policy, recovery tests, and
 the required Secrets remain the cluster operator's responsibility.
