@@ -1,4 +1,5 @@
 import unittest
+from itertools import groupby
 
 from fyrvakt.metrics import render
 from fyrvakt.models import Component, ProviderState, Result
@@ -75,6 +76,29 @@ class MetricsTest(unittest.TestCase):
         self.assertIn('fyrvakt_security_coverage_containers{state="covered"} 1', output)
         self.assertIn('fyrvakt_security_report_findings{report_type="vulnerability"', output)
         self.assertNotIn("vulnerability_id=", output)
+
+    def test_groups_all_lines_of_a_metric_family(self):
+        output = render(
+            [],
+            [],
+            True,
+            0,
+            providers=[
+                ProviderState(name, "https://example.test", "fresh") for name in ("first", "second")
+            ],
+            security={
+                "reports": [
+                    {"report_type": "vulnerability", "workload_name": name}
+                    for name in ("first", "second")
+                ]
+            },
+        )
+        families = [
+            line.split()[2] if line.startswith("#") else line.split("{")[0].split()[0]
+            for line in output.splitlines()
+        ]
+        blocks = [family for family, _ in groupby(families)]
+        self.assertEqual(blocks, list(dict.fromkeys(families)))
 
 
 if __name__ == "__main__":

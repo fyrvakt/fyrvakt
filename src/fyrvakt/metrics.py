@@ -75,8 +75,6 @@ def render(
         [
             "# HELP fyrvakt_evidence_provider_info State of an automatic evidence provider.",
             "# TYPE fyrvakt_evidence_provider_info gauge",
-            "# HELP fyrvakt_evidence_provider_age_seconds Age of the provider's last valid evidence.",
-            "# TYPE fyrvakt_evidence_provider_age_seconds gauge",
         ]
     )
     for provider in providers:
@@ -87,6 +85,13 @@ def render(
             checksum=provider.checksum,
         )
         lines.append(f"fyrvakt_evidence_provider_info{{{labels}}} 1")
+    lines.extend(
+        [
+            "# HELP fyrvakt_evidence_provider_age_seconds Age of the provider's last valid evidence.",
+            "# TYPE fyrvakt_evidence_provider_age_seconds gauge",
+        ]
+    )
+    for provider in providers:
         lines.append(f'fyrvakt_evidence_provider_age_seconds{{provider="{_escape(provider.name)}"}} {provider.age_seconds:.0f}')
     security_summary = security.get("summary", {})
     lines.extend(
@@ -111,14 +116,20 @@ def render(
             "# TYPE fyrvakt_security_coverage_containers gauge",
             f'fyrvakt_security_coverage_containers{{state="eligible"}} {int(security_summary.get("eligible_containers", 0) or 0)}',
             f'fyrvakt_security_coverage_containers{{state="covered"}} {int(security_summary.get("covered_containers", 0) or 0)}',
-            "# HELP fyrvakt_security_report_findings Findings in each Trivy report by severity.",
-            "# TYPE fyrvakt_security_report_findings gauge",
-            "# HELP fyrvakt_security_report_age_seconds Age of each Trivy report, or -1 when unknown.",
-            "# TYPE fyrvakt_security_report_age_seconds gauge",
-            "# HELP fyrvakt_security_report_fixable Fixable vulnerabilities in each Trivy report.",
-            "# TYPE fyrvakt_security_report_fixable gauge",
         ]
     )
+    report_findings = [
+        "# HELP fyrvakt_security_report_findings Findings in each Trivy report by severity.",
+        "# TYPE fyrvakt_security_report_findings gauge",
+    ]
+    report_ages = [
+        "# HELP fyrvakt_security_report_age_seconds Age of each Trivy report, or -1 when unknown.",
+        "# TYPE fyrvakt_security_report_age_seconds gauge",
+    ]
+    report_fixable = [
+        "# HELP fyrvakt_security_report_fixable Fixable vulnerabilities in each Trivy report.",
+        "# TYPE fyrvakt_security_report_fixable gauge",
+    ]
     for report in security.get("reports", []):
         labels = dict(
             report_type=report.get("report_type", ""),
@@ -133,13 +144,14 @@ def render(
             scanner_version=report.get("scanner", {}).get("version", ""),
         )
         for severity in ("critical", "high", "medium", "low", "unknown"):
-            lines.append(
+            report_findings.append(
                 f"fyrvakt_security_report_findings{{{_labels(**labels, severity=severity)}}} {int(report.get('summary', {}).get(severity, 0) or 0)}"
             )
         age = report.get("age_seconds")
-        lines.append(f"fyrvakt_security_report_age_seconds{{{_labels(**labels)}}} {-1 if age is None else int(age)}")
+        report_ages.append(f"fyrvakt_security_report_age_seconds{{{_labels(**labels)}}} {-1 if age is None else int(age)}")
         if report.get("report_type") == "vulnerability":
-            lines.append(f"fyrvakt_security_report_fixable{{{_labels(**labels)}}} {int(report.get('fixable', 0) or 0)}")
+            report_fixable.append(f"fyrvakt_security_report_fixable{{{_labels(**labels)}}} {int(report.get('fixable', 0) or 0)}")
+    lines.extend([*report_findings, *report_ages, *report_fixable])
     lines.extend(
         [
             "# HELP fyrvakt_last_scan_timestamp_seconds Unix timestamp of the latest completed scan.",
