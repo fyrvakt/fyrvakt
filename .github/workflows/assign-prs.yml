@@ -1,16 +1,19 @@
 name: Assign pull requests
 
-# pull_request_target so the token can write on PRs from forks too.
-# Safe here: no checkout and no PR-controlled input in the run step.
+# GitHub blocks pull_request_target on public repositories by default, so this
+# runs on pull_request. Pull requests from forks only get a read-only token and
+# are skipped; assign those by hand.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened]
 
 permissions: {}
 
 jobs:
   assign:
-    if: toJSON(github.event.pull_request.assignees) == '[]'
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      toJSON(github.event.pull_request.assignees) == '[]'
     runs-on: ubuntu-latest
     permissions:
       issues: write
