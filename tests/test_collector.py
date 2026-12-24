@@ -1,5 +1,6 @@
+import os
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, mock_open, patch
 
 from fyrvakt.applications import build_application_components
 from fyrvakt.collector import Collector, KubernetesAPI, _application_role
@@ -174,6 +175,25 @@ class CollectorSecurityTest(unittest.TestCase):
     def test_kubernetes_api_rejects_non_https_origin_before_reading_token(self):
         with self.assertRaisesRegex(ValueError, "HTTPS origin"):
             KubernetesAPI(base_url="file:///tmp/fake-api", token_path="/does/not/exist")
+
+    def test_kubernetes_api_url_supports_ipv4_ipv6_and_dns_service_hosts(self):
+        for host, expected in (
+            ("10.96.0.1", "https://10.96.0.1:443"),
+            ("fd00::1", "https://[fd00::1]:443"),
+            ("[fd00::1]", "https://[fd00::1]:443"),
+            ("kubernetes.default.svc", "https://kubernetes.default.svc:443"),
+        ):
+            environment = {"KUBERNETES_SERVICE_HOST": host, "KUBERNETES_SERVICE_PORT_HTTPS": "443"}
+            with (
+                self.subTest(host=host),
+                patch.dict(os.environ, environment),
+                patch("builtins.open", mock_open(read_data="token")),
+                patch("fyrvakt.collector.ssl.create_default_context"),
+                patch("fyrvakt.collector.urllib.request.urlopen") as urlopen,
+            ):
+                urlopen.return_value.__enter__.return_value.read.return_value = b"{}"
+                KubernetesAPI().get("/version")
+                self.assertEqual(urlopen.call_args.args[0].full_url, f"{expected}/version")
 
     def test_kubernetes_list_page_encodes_opaque_continuation_token(self):
         api = object.__new__(KubernetesAPI)
