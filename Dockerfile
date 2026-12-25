@@ -1,11 +1,11 @@
-FROM python:3.13-alpine AS build
+FROM python:3.15-alpine AS build
 
 WORKDIR /build
 COPY pyproject.toml ./
 COPY src ./src
 RUN python -m pip wheel --no-cache-dir --wheel-dir /wheels .
 
-FROM python:3.13-alpine
+FROM python:3.15-alpine
 
 ARG FYRVAKT_COMMIT=unknown
 ARG FYRVAKT_VERSION=development
