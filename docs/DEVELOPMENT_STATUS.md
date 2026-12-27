@@ -112,6 +112,9 @@ git diff --check
 - CSRF tokens are derived from the session token, so `fyrvakt_sessions.csrf_hash`
   is written but no longer read. Drop the column with the first versioned schema
   migration; until then it keeps a rollback to `1.6.0` working.
+- The chart rejects an enabled database without
+  `database.bootstrapAdmin.existingSecret`. Deployments that dropped the value
+  after the first login must set it again before upgrading.
 - Source proposals remain non-operational candidates until administrator
   decisions and a source-specific parser gate are implemented. A stored URL
   alone can never create a compatibility result.

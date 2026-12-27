@@ -153,6 +153,7 @@ database:
   existingSecretKey: database-url
   bootstrapAdmin:
     username: admin
+    # Required when database.enabled or postgresql.enabled is true.
     existingSecret: ""
     existingSecretKey: bootstrap-admin-password
 

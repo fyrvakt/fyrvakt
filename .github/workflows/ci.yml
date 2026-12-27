@@ -49,6 +49,15 @@ jobs:
             --set postgresql.existingAppSecret=fyrvakt-db-app \
             --set database.bootstrapAdmin.existingSecret=fyrvakt-bootstrap-admin \
             >/dev/null
+          # A database without a bootstrap admin Secret must fail before installation.
+          for values in \
+            database.enabled=true,database.existingSecret=fyrvakt-database \
+            postgresql.enabled=true,postgresql.existingAppSecret=fyrvakt-db-app; do
+            if helm lint charts/fyrvakt --set "$values"; then
+              echo "helm lint accepted $values without a bootstrap admin Secret"
+              exit 1
+            fi
+          done
       - name: Build container image
         run: |
           version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' pyproject.toml)"

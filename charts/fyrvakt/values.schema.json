@@ -2,6 +2,29 @@
   "$schema": "https://json-schema.org/draft-07/schema#",
   "title": "Fyrvakt Helm values",
   "type": "object",
+  "allOf": [
+    {
+      "if": {
+        "anyOf": [
+          { "properties": { "database": { "properties": { "enabled": { "const": true } } } } },
+          { "properties": { "postgresql": { "properties": { "enabled": { "const": true } } } } }
+        ]
+      },
+      "then": {
+        "properties": {
+          "database": {
+            "required": ["bootstrapAdmin"],
+            "properties": {
+              "bootstrapAdmin": {
+                "required": ["existingSecret"],
+                "properties": { "existingSecret": { "type": "string", "minLength": 1 } }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "properties": {
     "replicaCount": { "type": "integer", "minimum": 1 },
     "deploymentStrategy": { "type": "string", "enum": ["Recreate", "RollingUpdate"] },
