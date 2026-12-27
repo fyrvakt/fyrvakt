@@ -332,6 +332,41 @@ class EngineTest(unittest.TestCase):
                 )[0]
                 self.assertEqual(result.status, "supported")
 
+    def test_upper_bound_without_patch_covers_every_patch_release(self):
+        cases = (
+            (">=1.25 <=1.32", "v1.32.0", "supported"),
+            (">=1.25 <=1.32", "v1.32.5", "supported"),
+            (">=1.25 <=1.32", "v1.33.0", "unsupported"),
+            (">=1.25 <=1.32", "v1.24.9", "unsupported"),
+            ("1.30 - 1.32", "v1.32.5", "supported"),
+            ("1.30 - 1.32", "v1.33.0", "unsupported"),
+            ("1.30 - 1.32", "v1.29.9", "unsupported"),
+            ("<=1.32.4", "v1.32.4", "supported"),
+            ("<=1.32.4", "v1.32.5", "unsupported"),
+            ("1.30.1 - 1.32.4", "v1.32.5", "unsupported"),
+            ("<1.32", "v1.32.0", "unsupported"),
+        )
+        for constraint, kubernetes, expected in cases:
+            with self.subTest(constraint=constraint, kubernetes=kubernetes):
+                rule = {
+                    "id": "opentelemetry-operator",
+                    "type": "constraint_matrix",
+                    "subject": "opentelemetry-operator",
+                    "dependency": "kubernetes",
+                    "evidence": "https://example.test/opentelemetry-operator",
+                    "outside_status": "unsupported",
+                    "entries": [
+                        {"subject_constraints": ["0.134.0"], "dependency_constraints": [constraint]}
+                    ],
+                }
+                result = Engine({"schema_version": 1, "rules": [rule]}).evaluate(
+                    [
+                        Component("kubernetes", kubernetes, "api"),
+                        Component("opentelemetry-operator", "0.134.0", "deployment"),
+                    ]
+                )[0]
+                self.assertEqual(result.status, expected)
+
     def test_constraint_matrix_supports_ranges_and_explicit_release_status(self):
         rule = {
             "id": "containerd",
