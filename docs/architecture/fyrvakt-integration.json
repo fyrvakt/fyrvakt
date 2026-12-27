@@ -19,7 +19,7 @@
       "viewer.export.button": "Export",
       "viewer.guide.open": "Explore diagram"
     },
-    "output": ".archify/architecture-fyrvakt-integration-20261106-143245/fyrvakt-integration.html",
+    "output": "docs/architecture/fyrvakt-integration.html",
     "quality_profile": "showcase",
     "engineering_profile": "deployment-ownership",
     "repository": {
