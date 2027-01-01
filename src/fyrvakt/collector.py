@@ -240,8 +240,9 @@ class Collector:
             name = node.get("metadata", {}).get("name", "unknown")
             info = node.get("status", {}).get("nodeInfo", {})
             found.append(Component("kubelet", info.get("kubeletVersion", "unknown"), "node", name))
-            runtime = info.get("containerRuntimeVersion", "unknown")
-            found.append(Component("containerd", runtime.split("://")[-1], "node", name))
+            runtime = info.get("containerRuntimeVersion") or ""
+            scheme, _, version = runtime.rpartition("://")
+            found.append(Component(scheme.lower() or "container-runtime", version or "unknown", "node", name))
             os_image = info.get("osImage", "unknown")
             if "talos" in os_image.lower():
                 version = parse(os_image)

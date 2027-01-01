@@ -1,6 +1,6 @@
 # Fyrvakt development status
 
-Last updated: 2026-12-23
+Last updated: 2026-12-29
 
 This document is the handoff point for Fyrvakt application development. The
 public GitHub repository is the single source of truth for source, tests,
@@ -120,6 +120,7 @@ git diff --check
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-29 | Identify node runtimes by the URI scheme in `containerRuntimeVersion`. | Only containerd nodes should use containerd evidence. Runtimes without a matching rule remain `unknown`. |
 | 2026-12-23 | Treat an upper bound without a patch number, such as `<=1.32` or `1.30 - 1.32`, as covering every patch release of that minor. | Upstream documents list supported minor releases, so the same evidence covers their patches. Bounds that name a patch stay exact. |
 | 2026-12-16 | Adopt `GOVERNANCE.md` with lazy consensus, majority votes, and unanimity while there are two maintainers. | The CNCF Sandbox application needs a documented decision and maintainer process. |
 | 2026-12-07 | Use English throughout the repository, including the interactive integration diagram. | Give contributors and users a consistent language across source, documentation, and interfaces. |

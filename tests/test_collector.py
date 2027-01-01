@@ -3,7 +3,9 @@ from unittest.mock import Mock
 
 from fyrvakt.applications import build_application_components
 from fyrvakt.collector import Collector, KubernetesAPI, _application_role
+from fyrvakt.engine import Engine
 from fyrvakt.models import Component
+from fyrvakt.providers import ContainerdCompatibilityProvider
 
 
 class FakeAPI:
@@ -235,6 +237,41 @@ class CollectorTest(unittest.TestCase):
         self.assertIn("datahub-gms", datahub.metadata["members"])
         datahub_gms = next(item for item in components if item.name == "datahub-gms")
         self.assertEqual(datahub_gms.metadata["application_id"], "argocd:datahub")
+
+    def test_only_containerd_nodes_use_containerd_rules(self):
+        runtimes = {
+            "worker-1": "cri-o://1.30.2",
+            "worker-2": "docker://26.1.4",
+            "worker-3": "containerd://2.3.1",
+            "worker-4": "other://2.3.1",
+        }
+        nodes = [
+            {"metadata": {"name": name}, "status": {"nodeInfo": {"containerRuntimeVersion": runtime}}}
+            for name, runtime in runtimes.items()
+        ]
+        components = Collector(FakeAPI())._nodes(nodes)
+        components.append(Component("kubernetes", "v1.36.0", "kubernetes-api"))
+        rules = ContainerdCompatibilityProvider().parse(
+            "| Kubernetes Version | containerd Version | CRI Version |\n"
+            "| --- | --- | --- |\n"
+            "| 1.36 | 2.3.0+ | v1 |"
+        )
+
+        results = Engine({"rules": rules}).evaluate(components)
+
+        self.assertCountEqual(
+            [(r.instance, r.component, r.version, r.status, r.rule) for r in results if r.component != "kubelet"],
+            [
+                ("worker-1", "cri-o", "1.30.2", "unknown", "no-rule"),
+                ("worker-2", "docker", "26.1.4", "unknown", "no-rule"),
+                ("worker-3", "containerd", "2.3.1", "supported", rules[0]["id"]),
+                ("worker-4", "other", "2.3.1", "unknown", "no-rule"),
+            ],
+        )
+
+    def test_missing_runtime_does_not_infer_containerd(self):
+        components = Collector(FakeAPI())._nodes([{"metadata": {"name": "worker-1"}}])
+        self.assertIn(Component("container-runtime", "unknown", "node", "worker-1"), components)
 
     def test_keeps_node_agent_daemonset_when_no_pod_was_observed(self):
         workloads = [
