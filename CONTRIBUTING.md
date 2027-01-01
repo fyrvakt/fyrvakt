@@ -34,6 +34,19 @@ docker build -t fyrvakt:dev .
 git diff --check
 ```
 
+The PostgreSQL integration tests are skipped unless `FYRVAKT_TEST_DATABASE_URL`
+points to a PostgreSQL server and `psycopg` is installed. CI always runs them.
+To run them locally:
+
+```bash
+python3 -m pip install "psycopg[binary]>=3.2,<4"
+docker run -d --rm --name fyrvakt-test-db -e POSTGRES_PASSWORD=postgres \
+  -p 127.0.0.1:5432:5432 postgres:18-alpine
+FYRVAKT_TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres \
+  PYTHONPATH=src python3 -m unittest discover -s tests -v
+docker stop fyrvakt-test-db
+```
+
 Keep pull requests focused and add tests for behavior changes. Describe the
 official evidence used by every new provider and how failures or stale evidence
 are prevented from producing a supported result.
