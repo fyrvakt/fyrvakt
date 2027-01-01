@@ -246,7 +246,7 @@ class ContainerdCompatibilityProvider(Provider):
     def parse(self, content: str) -> list[dict]:
         entries_by_constraint: dict[str, set[str]] = {}
         for cells in _table_after(content, "| Kubernetes Version | containerd Version"):
-            if len(cells) < 3:
+            if len(cells) < 2:
                 continue
             kubernetes = re.fullmatch(r"v?(\d+\.\d+)", cells[0])
             if not kubernetes:

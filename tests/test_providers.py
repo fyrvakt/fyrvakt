@@ -248,14 +248,19 @@ appVersion: 13.2.0-full
 
     def test_containerd_parser_builds_recommended_release_ranges(self):
         content = """
-| Kubernetes Version | containerd Version | CRI Version |
-| --- | --- | --- |
-| 1.36 | 2.3.0+, 2.2.0+ | v1 |
-| 1.37 | 2.4.0+, 2.3.0+ | v1 |
+| Kubernetes Version | containerd Version               |
+|--------------------|----------------------------------|
+| 1.34 (EOL)         | 2.0.6+                           |
+| 1.35               | 2.3.0+                           |
+| 1.36               | 2.3.0+                           |
+| 1.37               | 2.4.0+, 2.3.0+                   |
 """
         rule = ContainerdCompatibilityProvider().parse(content)[0]
-        entry = next(item for item in rule["entries"] if item["subject_constraints"] == [">=2.3.0 <2.4.0"])
-        self.assertEqual(entry["dependency_constraints"], ["1.36", "1.37"])
+        ranges = {entry["subject_constraints"][0]: entry["dependency_constraints"] for entry in rule["entries"]}
+        self.assertEqual(
+            ranges,
+            {">=2.3.0 <2.4.0": ["1.35", "1.36", "1.37"], ">=2.4.0 <2.5.0": ["1.37"]},
+        )
 
     def test_csi_parser_extracts_supported_release_series_and_kubernetes_minimum(self):
         content = """
