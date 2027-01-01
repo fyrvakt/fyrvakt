@@ -103,6 +103,8 @@ git diff --check
   arrays nested inside a custom resource cannot be paginated by the Kubernetes
   API. Concurrency and response data remain bounded, but transient memory should
   be measured with unusually large reports.
+- No provider checks the Kubernetes release itself. The dashboard shows it as an
+  unverified baseline and counts it as unknown.
 - The optional PostgreSQL component requires an explicit HA, backup, restore,
   and upgrade design before production use.
 - Version 1.6 changes public resource, metric, environment, package, cookie,

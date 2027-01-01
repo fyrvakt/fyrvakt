@@ -221,20 +221,7 @@
   function rowsFromReport(data) {
     const results = data.results || [];
     return (data.components || []).map((component) => {
-      let matches = results.filter((result) => result.component === component.name && result.version === component.version && (result.instance === component.instance || result.instance === "cluster"));
-      if (component.name === "kubernetes" && !matches.length) matches = [{
-        component: "kubernetes",
-        version: component.version,
-        dependency: "compatibility baseline",
-        dependency_version: component.version,
-        status: "supported",
-        reason: "Observed directly from the Kubernetes API and used as the central compatibility baseline.",
-        rule: "kubernetes-observed-baseline",
-        evidence: kubernetesReleaseSource,
-        evidence_provider: "kubernetes-release-baseline",
-        evidence_title: "Kubernetes releases",
-        instance: component.instance
-      }];
+      const matches = results.filter((result) => result.component === component.name && result.version === component.version && (result.instance === component.instance || result.instance === "cluster"));
       const status = matches.length ? chooseWorst(matches.map((item) => item.status)) : "unknown";
       const primaryCheck = matches.reduce((worst, item) => !worst || (severity[item.status] ?? 1) > (severity[worst.status] ?? 1) ? item : worst, null);
       return { ...component, status, checks: matches, primaryCheck };
