@@ -1,6 +1,6 @@
 # Fyrvakt development status
 
-Last updated: 2026-12-23
+Last updated: 2027-01-01
 
 This document is the handoff point for Fyrvakt application development. The
 public GitHub repository is the single source of truth for source, tests,
@@ -73,6 +73,10 @@ The `1.6.0` source passed:
 - Helm lint and template checks for default, observability, and CloudNativePG
   configurations;
 - repository-wide checks that no previous product-name reference remains.
+
+CI also runs the session cleanup integration test against PostgreSQL 18. It is
+skipped locally unless `FYRVAKT_TEST_DATABASE_URL` is set; see
+[`CONTRIBUTING.md`](../CONTRIBUTING.md#development-checks).
 
 Local development checks:
 
